@@ -102,6 +102,7 @@ Badges and tags are compact inline components rendered as pill or rounded-rectan
 ### ✅ Do
 
 - Match the color palette to semantic meaning: green for success/active, yellow for warning/medium, red for danger/critical/overdue, orange for high priority, gray for neutral/draft/low.
+- Exception — a KPI change badge (`+12%` / `-5%` on a [KPI card](./kpi-card-grid.md)) is not a status: blue for a rise or no change (`text-blue-500 bg-blue-50`), red for a drop (`text-red-600 bg-red-50`), gray for neutral (`text-gray-600 bg-gray-100`), with no border. Never green.
 - Use `cursor-default` on status and priority badges to signal they are non-interactive.
 - Apply `truncate` and `max-w-24` on tag/chip inner text spans to prevent overflow in constrained layouts.
 - Keep the inline count `shrink-0` and the title `truncate` so long section titles ellipsize while the count stays fully visible.

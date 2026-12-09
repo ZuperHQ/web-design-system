@@ -1,14 +1,14 @@
 ---
 title: Zuper Component Library — Developer Reference
 version: "1.0"
-components: 43
+components: 45
 ---
 
 # Zuper Component Library — Developer Reference
 
-A framework-agnostic developer reference for 43 Zuper design system components. Each file covers when to use, HTML structure, dos & don'ts, patterns, and accessibility. Intended for internal Angular developers and external React developers building on the Zuper platform.
+A framework-agnostic developer reference for 45 Zuper design system components. Each file covers when to use, HTML structure, dos & don'ts, patterns, and accessibility. Intended for internal Angular developers and external React developers building on the Zuper platform.
 
-This file is the index of what exists and where each doc lives. For which component to reach for and why, plus app-wide UI patterns, see [usage-guide.md](./usage-guide.md). For exact markup to copy, see `src/assets/design-system/zuper-components.html`.
+This file is the index of what exists and where each doc lives. For which component to reach for and why, plus app-wide UI patterns, see [usage-guide.md](./usage-guide.md). For exact markup to copy, see `zuper-components.html`.
 
 ---
 
@@ -45,7 +45,8 @@ This file is the index of what exists and where each doc lives. For which compon
 | Badges & Tags | [badges-and-tags.md](./badges-and-tags.md) | Small status indicators and categorical labels with semantic color and optional dismiss actions. |
 | Cards | [cards.md](./cards.md) | Surface container for summarising a single entity with header, body, and action slot. |
 | Tables | [tables.md](./tables.md) | Responsive data table with sortable columns, row selection, pagination, and inline actions. |
-| Stats Cards | [stats-cards.md](./stats-cards.md) | KPI summary tiles showing a metric value, label, trend indicator, and optional sparkline. |
+| Stats Cards | [stats-cards.md](./stats-cards.md) | Clickable summary tiles above a list; each tile shows a total and filters the list. |
+| KPI Card Grid | [kpi-card-grid.md](./kpi-card-grid.md) | Read-only row of headline metric cards with change badges for hub / overview pages; scrolls sideways when it overflows. |
 | Tab Bar | [tab-bar.md](./tab-bar.md) | Horizontal tab navigation for switching between related content panels within a page. |
 | Sidebar Nav | [sidebar-nav.md](./sidebar-nav.md) | Collapsible left-side primary navigation with icon, label, and nested sub-menu support. |
 
@@ -85,6 +86,7 @@ This file is the index of what exists and where each doc lives. For which compon
 | Full Details Page Layout | [details-page-layout.md](./details-page-layout.md) | Three-column shell composing the left panel, centre panel, and right sidebar into a complete record detail view. |
 | Filter Panel | [filter-panel.md](./filter-panel.md) | Persistent side panel housing multi-facet filter controls for list and table views. |
 | Reorderable List | [reorderable-list.md](./reorderable-list.md) | Drag-and-drop sortable list for user-defined ordering of items with keyboard accessibility support. |
+| Hub Page Layout | [hub-page-layout.md](./hub-page-layout.md) | Centred 85rem layout for hub / overview pages: in-page title, KPI row, `rounded-3xl` section cards with divider-less list rows, and the hub listing toolbar. |
 
 ## Mobile
 

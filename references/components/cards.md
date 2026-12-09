@@ -1,8 +1,8 @@
 ---
 component: Cards
 category: Data Display
-variants: [address-card, record-card]
-related: [badges-and-tags, stats-cards]
+variants: [address-card, record-card, hub-section-card]
+related: [badges-and-tags, stats-cards, kpi-card-grid, hub-page-layout]
 ---
 
 # Cards
@@ -11,14 +11,14 @@ related: [badges-and-tags, stats-cards]
 
 ## Overview
 
-Cards in the Zuper design system appear as white, lightly bordered rounded containers (`rounded-lg`, `border-border`) that hold an icon-labeled header, a primary value, and optional hover-revealed action buttons. They serve two distinct roles: compact field-level data tiles used inside detail panels (the base card), and larger entity-level summaries such as the address card and record card. Together they provide a consistent pattern for surfacing structured data at a glance across the product.
+Cards in the Zuper design system appear as white, lightly bordered rounded containers (`rounded-lg`, `border-border`) that hold an icon-labeled header, a primary value, and optional action buttons that are always visible. They serve two distinct roles: compact field-level data tiles used inside detail panels (the base card), and larger entity-level summaries such as the address card and record card. Hub / overview pages add a third, softer surface: the `rounded-3xl` hub section card (see [Hub Page Layout](./hub-page-layout.md)). Together they provide a consistent pattern for surfacing structured data at a glance across the product.
 
 ## When to Use
 
 - Displaying a single named field and its value inside a job or customer detail panel (e.g., Scheduled Date, Job Value, Tasks).
 - Showing a customer or company summary — name, organisation, category, and financial figures — in a list or sidebar without opening the full record.
 - Presenting a service address and billing address side-by-side with an inline map preview.
-- Surfacing quick-action shortcuts (email, phone, edit) that should remain hidden until the user hovers, reducing visual noise.
+- Surfacing quick-action shortcuts (email, phone, edit) right on the card, visible without hovering.
 - Grouping a small set of related read-only or editable metadata that does not warrant a full form layout.
 
 ## When NOT to Use
@@ -30,21 +30,22 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
 
 | Variant | Description |
 |---------|-------------|
-| address-card | Use when you need to show service and billing addresses together with a map thumbnail; supports an inline edit action revealed on hover over the card header. |
-| record-card | Use when summarising a CRM-style entity (customer, organisation) with an initials avatar, linked name, notes count, detail rows, and contextual email/phone actions that appear on hover. |
+| address-card | Use when you need to show service and billing addresses together with a map thumbnail; supports an inline edit action in the card header. |
+| record-card | Use when summarising a CRM-style entity (customer, organisation) with an initials avatar, linked name, notes count, detail rows, and contextual email/phone actions shown next to the name. |
+| hub-section-card | **Hub / overview pages only.** A `rounded-3xl border border-gray-100 bg-white shadow-sm p-5` section with an `h2 text-xl font-medium` title and a list or chart inside. Never use it on record, listing or details screens. |
 
 ## HTML Structure
 
 ```html
-<!-- BASE CARD — field tile with hover actions -->
+<!-- BASE CARD — field tile with actions -->
 <div class="bg-white border border-border flex flex-col group/card h-fit p-2.5 relative rounded-lg space-y-2">
   <div class="flex items-center justify-between gap-2">
     <div class="flex items-center space-x-1 min-w-0">
       <i class="flex-shrink-0 text-gray-500 text-lg ti ti-calendar-due"></i>
       <span class="text-md text-gray-500 leading-tight truncate">Scheduled Date</span>
     </div>
-    <!-- Hover actions (opacity-0 by default, revealed via group-hover/card) -->
-    <div class="flex items-center gap-0.5 flex-shrink-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-150 absolute right-2 bg-white">
+    <!-- Actions: always visible, in the header row next to the label (the label truncates) -->
+    <div class="flex items-center gap-0.5 flex-shrink-0">
       <button type="button" class="rounded flex items-center text-gray-500 hover:text-gray-800 transition-colors" title="Edit">
         <i class="leading-none p-1 text-md ti ti-pencil"></i>
       </button>
@@ -55,13 +56,13 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
 
 <!-- ADDRESS CARD -->
 <div class="space-y-2 group/addr">
-  <!-- Header with hover-revealed edit button -->
+  <!-- Header with edit button -->
   <div class="p-1.5 flex items-center space-x-3">
     <div class="flex items-center gap-1.5 text-lg font-medium leading-tight text-gray-700">
       <i class="ti ti-current-location"></i>
       Address
     </div>
-    <span class="inline-flex items-center space-x-3 invisible opacity-0 group-hover/addr:visible group-hover/addr:opacity-100 transition-opacity duration-150">
+    <span class="inline-flex items-center space-x-3">
       <button type="button" class="p-1 flex items-center justify-center border border-border rounded-lg transition-colors duration-200 cursor-pointer text-gray-500 hover:text-gray-800 hover:bg-gray-100 bg-white" title="Edit">
         <i class="ti ti-pencil"></i>
       </button>
@@ -132,8 +133,8 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
         <span class="leading-tight text-base">1</span>
       </button>
     </div>
-    <!-- Hover action buttons -->
-    <div class="flex items-center space-x-2 flex-shrink-0 opacity-0 pointer-events-none transition-opacity duration-200 group-hover/card:opacity-100 group-hover/card:pointer-events-auto">
+    <!-- Action buttons (always visible) -->
+    <div class="flex items-center space-x-2 flex-shrink-0">
       <button type="button" class="flex flex-shrink-0 border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg items-center justify-center h-7 w-7 cursor-pointer" title="Email">
         <em class="ti ti-mail text-lg"></em>
       </button>
@@ -160,13 +161,26 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
     <span class="text-md leading-tight truncate min-w-0">Receivables: $13,422.10</span>
   </div>
 </div>
+
+<!-- HUB SECTION CARD — hub / overview pages only (hub-page-layout.md has the list rows and states) -->
+<section aria-labelledby="recent-activity-title" class="rounded-3xl border border-gray-100 bg-white shadow-sm p-5 flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-2">
+    <h2 id="recent-activity-title" class="flex items-center gap-1.5 min-w-0 text-xl font-medium text-gray-800 leading-tight">Recent activity</h2>
+    <button type="button" class="flex-shrink-0 inline-flex items-center space-x-1 text-base leading-tight text-blue-500 hover:text-blue-700 px-1 py-0.5 rounded-md cursor-pointer">
+      <span>View all</span>
+    </button>
+  </div>
+  <div class="min-w-0 flex flex-col">
+    <!-- ul.flex.flex-col.-mx-2 of p-2 rounded-xl hover:bg-gray-50 rows, no dividers -->
+  </div>
+</section>
 ```
 
 ## Dos & Don'ts
 
 ### ✅ Do
 
-- Apply `group/card` on the root card element and use `group-hover/card:opacity-100` on action button containers so hover actions are revealed consistently.
+- Show card action buttons at all times, in normal flow inside the header row (`flex-shrink-0`), so the label beside them truncates instead of being covered.
 - Use `truncate` and `min-w-0` on text inside flex containers to prevent layout overflow when names or values are long.
 - Use `font-mono` on monetary values (e.g., `font-mono`) to keep decimal points and currency symbols visually aligned.
 - Keep card width constrained with a fixed or max-width so detail rows do not stretch awkwardly in wide viewports.
@@ -175,22 +189,24 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
 ### ❌ Don't
 
 - Do not embed deeply nested interactive components (dropdowns, date pickers) inside a card — the card hover state will conflict with those components' own focus management.
-- Do not omit the `title` attribute from hover-only icon buttons — screen readers cannot infer the action from the icon alone, making them inaccessible.
+- Do not hide card action buttons behind hover (`opacity-0`, `invisible`, `group-hover:opacity-100`) — users must see them without hovering, and touch screens have no hover.
+- Do not omit the `title` attribute from icon-only buttons — screen readers cannot infer the action from the icon alone, making them inaccessible.
 - Do not use a record card to display aggregated statistics — the record card is designed for entity identity, and numeric summaries belong in [Stats Cards](./stats-cards.md).
 - Do not hard-code inline `style="width:…"` for base field cards when a Tailwind width utility will suffice — keeping sizing in utility classes makes responsive overrides easier.
 - Do not place more than two to three detail rows in a record card — beyond that, the card becomes a substitute for the full detail view and should link through instead.
 
 ## Patterns & Rules
 
-1. **Group hover reveal** — All action buttons inside a card must start at `opacity-0 pointer-events-none` and be revealed via the Tailwind group-hover variant (`group-hover/card:opacity-100 group-hover/card:pointer-events-auto`), never shown by default, to keep the surface clean.
-2. **Named group scoping** — Use named group variants (`group/card`, `group/addr`, `group/map`) whenever cards are nested or rendered in close proximity to avoid unintended hover bleed-through to sibling cards.
+1. **Actions always visible** — Action buttons inside a card (edit, schedule, email, phone) are shown by default, never revealed on hover. Keep them in normal flow in the header row with `flex-shrink-0`; do not position them `absolute` over the label. Hover only changes their colour (`text-gray-500 hover:text-gray-800`).
+2. **Named group scoping** — Use named group variants (`group/card`, `group/map`) whenever cards are nested or rendered in close proximity to avoid unintended hover bleed-through to sibling cards (e.g. the map preview overlay).
 3. **Monetary formatting** — Any value representing money must use `font-mono` so currency symbols and decimal separators remain visually aligned across multiple cards.
 4. **Initials avatar sizing** — The initials avatar in a record card uses `h-5 min-w-5` with `uppercase` text; do not increase the size, as it is calibrated to align with the `text-base` entity name on the same row.
 5. **Map preview aspect** — In the address card, the map panel is `w-2/5 flex-shrink-0`; do not remove `flex-shrink-0` or the panel will collapse when address text is long.
+6. **Two card tiers** — Cards on record, listing and details screens are flat (`rounded-lg`, `border-border`, no shadow at rest). Only hub / overview pages use the soft tier: section cards `rounded-3xl border border-gray-100 shadow-sm p-5`, KPI cards `rounded-2xl` (see [KPI Card Grid](./kpi-card-grid.md)).
 
 ## Accessibility
 
-- Hover-only action buttons (email, phone, edit) must carry a descriptive `title` attribute; assistive technologies use this as the accessible name since no visible label is present.
+- Icon-only action buttons (email, phone, edit) must carry a descriptive `title` attribute; assistive technologies use this as the accessible name since no visible label is present.
 - Cards that are fully clickable (clickable base card variant) must be a `<button>` or an `<a>` with an appropriate `href` — never a `<div>` with a click handler — so they are reachable and activatable via keyboard Tab and Enter.
 - The notes count button in the record card header must be reachable via Tab and should convey both the icon meaning and the count in its accessible name (e.g., `aria-label="1 note"`).
 

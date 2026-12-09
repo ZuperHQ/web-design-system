@@ -1,3 +1,4 @@
+    html { font-size: 14px; line-height: 1.5; }
     body { font-family: 'Inter', sans-serif; }
     .bg-primary { background-color: #1E293B; }
     .text-primary { color: #1E293B; }
@@ -22,6 +23,7 @@
     }
     .expansion-chevron { transition: transform 200ms ease; }
     .expansion-content { overflow: hidden; max-height: 0; transition: max-height 250ms ease; }
+    .expansion-chevron-open { transform: rotate(90deg); }
     .expansion-content.open { max-height: 600px; }
     .table-header-cell { position: relative; }
     .column-resize-handle {
@@ -37,3 +39,13 @@
     }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
     .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .hub-page { max-width: 85rem; }
+    .kpi-card-scroller { --kpi-fade-start: 0px; --kpi-fade-end: 0px; scrollbar-width: none; }
+    .kpi-card-scroller::-webkit-scrollbar { display: none; }
+    .kpi-card-scroller--fade-start,
+    .kpi-card-scroller--fade-end {
+      -webkit-mask-image: linear-gradient(to right, transparent, black var(--kpi-fade-start), black calc(100% - var(--kpi-fade-end)), transparent);
+      mask-image: linear-gradient(to right, transparent, black var(--kpi-fade-start), black calc(100% - var(--kpi-fade-end)), transparent);
+    }
+    .kpi-card-scroller--fade-start { --kpi-fade-start: 4rem; }
+    .kpi-card-scroller--fade-end { --kpi-fade-end: 4rem; }

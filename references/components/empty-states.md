@@ -1,7 +1,7 @@
 ---
 component: Empty States
 category: Feedback & Content
-variants: [no-data, no-results]
+variants: [no-data, no-results, hub-empty, error-inline, error-block]
 related: [loading-shimmer, tables]
 ---
 
@@ -24,7 +24,7 @@ An empty state renders as a vertically centered block inside its parent containe
 ## When NOT to Use
 
 - While data is loading — use [Tables](./tables.md) with the loading shimmer variant (`animate-shimmer` skeleton rows) instead; do not show an empty state before the fetch completes.
-- When an error has occurred during a data fetch — use a dedicated error state with a retry action rather than an empty state, which implies the dataset is simply vacant.
+- When an error has occurred during a data fetch — use an error state with a Retry action (see *Error states* below) rather than an empty state, which implies the dataset is simply vacant.
 
 ## Variants
 
@@ -32,6 +32,9 @@ An empty state renders as a vertically centered block inside its parent containe
 |---------|-------------|
 | no-data | Use when the module genuinely has no records — this is a first-run or fully cleared state. Pair with a primary "Create" action button so users can immediately add content. |
 | no-results | Use when data exists but the current filter or search query matches nothing. Omit the "Create" action and instead offer an affordance to adjust or reset the query. |
+| hub-empty | **Hub / overview pages.** Inside a hub section card: a small `text-2xl text-gray-400` icon and one line, or a short warm title plus one plain factual sentence. See *Hub empty-state tone*. |
+| error-inline | **KPI / stat rows.** One bar in place of the row: icon and text on the left, Retry on the right. |
+| error-block | **Section cards with a list.** A centred block in place of the list: icon, text, then Retry. |
 
 ## HTML Structure
 
@@ -70,6 +73,57 @@ An empty state renders as a vertically centered block inside its parent containe
 </div>
 ```
 
+### Hub empty state (hub / overview pages only)
+
+```html
+<!-- One line -->
+<div role="status" class="p-6 flex flex-col items-center justify-center gap-2">
+  <i class="ti ti-circle-check text-2xl text-gray-400" aria-hidden="true"></i>
+  <p class="text-base text-gray-500 leading-tight">No leads need attention right now.</p>
+</div>
+
+<!-- Warm title + one factual sentence, with the card's single action -->
+<div role="status" class="flex flex-col items-center gap-2 p-6 text-center">
+  <i class="ti ti-checklist text-2xl text-gray-400" aria-hidden="true"></i>
+  <p class="text-lg font-medium text-gray-700 leading-tight">All clear. Breathe easy.</p>
+  <p class="text-md text-gray-500 leading-tight">No open lead tasks are assigned to you.</p>
+  <button type="button" class="mt-2 inline-flex items-center space-x-1 text-md font-medium leading-tight border border-border text-gray-600 hover:bg-gray-50 px-1.5 py-1 rounded-lg cursor-pointer">
+    <i class="ti ti-plus" aria-hidden="true"></i>
+    <span>Add task</span>
+  </button>
+</div>
+```
+
+## Error states
+
+Two patterns, chosen by what failed to load. Both are neutral gray (not red) and always offer Retry.
+
+```html
+<!-- error-inline: a KPI or stat row. Replaces the whole row. -->
+<div role="alert" class="rounded-2xl border border-gray-100 bg-white shadow-sm p-4 flex items-center justify-between gap-3">
+  <p class="flex items-center gap-2 text-base text-gray-500 leading-tight">
+    <i class="ti ti-alert-circle text-lg text-gray-400" aria-hidden="true"></i>
+    Couldn't load lead stats.
+  </p>
+  <button type="button" class="inline-flex items-center space-x-1 text-md font-medium leading-tight border border-border text-gray-600 hover:bg-gray-50 px-1.5 py-1 rounded-lg cursor-pointer">
+    <i class="ti ti-refresh" aria-hidden="true"></i>
+    <span>Retry</span>
+  </button>
+</div>
+
+<!-- error-block: a section card with a list. Replaces the list; the card title stays. -->
+<div role="alert" class="p-6 flex flex-col items-center justify-center gap-2">
+  <i class="ti ti-alert-circle text-2xl text-gray-400" aria-hidden="true"></i>
+  <p class="text-base text-gray-500 leading-tight">Couldn't load your tasks.</p>
+  <button type="button" class="inline-flex items-center space-x-1 text-md font-medium leading-tight border border-border text-gray-600 hover:bg-gray-50 px-1.5 py-1 rounded-lg cursor-pointer">
+    <i class="ti ti-refresh" aria-hidden="true"></i>
+    <span>Retry</span>
+  </button>
+</div>
+```
+
+A whole page that fails to load (e.g. a hub listing) uses the large page-section layout from *HTML Structure* above with an `ti-alert-circle` icon and a Retry button, and `role="alert"`.
+
 ## Dos & Don'ts
 
 ### Do
@@ -78,7 +132,7 @@ An empty state renders as a vertically centered block inside its parent containe
 - Keep the headline to five words or fewer and write it in sentence case — "No work orders found", not "THERE ARE NO WORK ORDERS".
 - Include a supporting sentence only when the reason for emptiness is not obvious; one sentence is the maximum.
 - Pair the no-data variant with a single call-to-action button styled with `border border-gray-300 shadow-xs` to remain visually subordinate to primary page actions.
-- Size the icon at `font-size: 3rem` to `4rem` and color it `text-gray-300` so it reads as decorative, not alarming.
+- Size the icon at `font-size: 3rem` to `4rem` and color it `text-gray-300` so it reads as decorative, not alarming. Inside a hub section card use the small `text-2xl text-gray-400` icon instead.
 
 ### Don't
 
@@ -95,6 +149,8 @@ An empty state renders as a vertically centered block inside its parent containe
 3. **Single recoverable action** — When the empty state is actionable, expose exactly one button. Use the ghost/outline button style (`border border-gray-300 shadow-xs bg-white`) for create actions, and a text-link style (`text-blue-500 hover:bg-blue-100`) for filter or navigation actions.
 4. **No empty state inside a loading container** — Gate the empty state render on the data fetch completing and the result set being confirmed empty; never render it as a default that data later replaces.
 5. **Minimal variant for table cells** — When space is constrained (e.g., an inline table body), reduce the component to a single `<td class="h-36 text-center align-middle">` containing only the headline text — drop the icon and action button to avoid overflow in narrow column spans.
+6. **Hub empty-state tone** — On hub / overview pages an empty state may use a short warm title plus one plain factual sentence (e.g. "All clear. Breathe easy." / "No open lead tasks are assigned to you."), or a single plain line. Record and listing screens keep the plain tone above ("No work orders found"). Keep the warm title to five words or fewer and never joke about errors.
+7. **Error pattern by host** — A KPI or stat row uses the inline error bar; a section card with a list uses the centred error block. Error text says what failed ("Couldn't load your tasks."), not why.
 
 ## Accessibility
 
