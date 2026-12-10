@@ -11,6 +11,27 @@ If your port used different names or paths, the references below won't resolve a
 
 ---
 
+## Page types
+
+Zuper has two kinds of screens. Decide which one you are building first; the rules differ.
+
+| | Record, listing and details screens (default) | Hub / overview pages |
+|---|---|---|
+| What | Screens people work in: a record's details page, a list of records, a drawer, a form, settings. | A module's home or landing page that people scan: Lead Hub → Overview, Campaigns, Sources, future module home pages. Follows Sense home and Agent Studio. |
+| Title | In the [Breadcrumb](./breadcrumb.md) bar | In-page `h1` `text-3xl font-medium text-gray-800`; no breadcrumb bar |
+| Width | Full width | Centred `hub-page` container (max 85rem): `w-full hub-page mx-auto px-4 sm:px-6 py-6`, `gap-6` between sections |
+| Cards | Flat: `rounded-lg` (at most `rounded-xl`), `border-border`, no shadow at rest | Section card `rounded-3xl border border-gray-100 bg-white shadow-sm p-5`; KPI card `rounded-2xl … shadow-sm px-4 py-3.5` |
+| Section titles | `text-lg font-medium` | `h2` `text-xl font-medium`, no icon |
+| Lists | [Tables](./tables.md); rows split by dividers | List rows `p-2 rounded-xl hover:bg-gray-50` in a `-mx-2` list, no dividers; a "View all" ghost button links to the full list |
+| Metrics | [Stats Cards](./stats-cards.md) that filter the list | [KPI Card Grid](./kpi-card-grid.md), read-only or navigating |
+| Status filter | Tabs / pinned filters in the toolbar | Segmented control "with count" on the page ([Toggle & Segment](./toggle-and-segment.md)) |
+| Empty states | Plain tone, large `text-gray-300` icon | May use a short warm title plus one plain factual sentence, small `text-2xl` icon |
+| Errors | Large page-section error with Retry | Inline error bar for a KPI row; centred error block in a section card |
+
+Build hub pages from [Hub Page Layout](./hub-page-layout.md). Never use hub classes (`hub-page`, `rounded-2xl`, `rounded-3xl`, `shadow-sm` on resting cards, `text-3xl` titles, divider-less list rows) on record, listing or details screens. Drawers, dialogs and forms opened from a hub page keep the record rules.
+
+---
+
 ## Design System Foundations
 
 *(Tokens/utilities, not components — expect these in your ported Tailwind theme config and global CSS, not a component import.)*
@@ -23,7 +44,7 @@ If your port used different names or paths, the references below won't resolve a
 
 - **Button**  — Use when triggering an action, choosing the variant by context: Ghost for a field list; Small button (secondary/bordered style) for buttons inside tab-like elements; Small button (primary/filled style) for dialog or form submit actions; Standard button for the main button in a breadcrumb; Standard button (secondary/bordered style) for breadcrumb actions like 'More Actions'; and Button Group when multiple buttons must be grouped together.
 - **Icon Button**  — Use when an action needs to be icon-only and compact — table rows or list items (edit, delete, overflow), or a secondary action alongside a primary labeled button — not for a page's primary call-to-action, which should use Button instead.
-- **Toggle & Segment** — Use a Segmented Toggle when a tab-like structure is needed inside an existing tab, or when switching between 2–3 closely related views (e.g. 'Quotes' vs 'Invoices').
+- **Toggle & Segment** — Use a Segmented Toggle when a tab-like structure is needed inside an existing tab, or when switching between 2–3 closely related views (e.g. 'Quotes' vs 'Invoices'). On a hub listing, use the "with count" variant for the status filter.
 - **Text Input**  — Use when collecting freeform short text (name, email, search) that isn't limited to a fixed set of options.
 - **Select / Dropdown** — Use when choosing from a fixed, known set of options (5–30 items).
 - **Checkbox & Toggle** — Use a checkbox when the user must make multiple independent selections before acting (e.g. bulk-select in a table). Use a toggle when a single setting applies immediately without a save action.
@@ -36,9 +57,10 @@ If your port used different names or paths, the references below won't resolve a
 ## Data Display
 
 - **Badges & Tags** — Use a Status/Priority badge for showing status or priority. Use a Count badge for showing a numeric count. Use a Tag/Chip for showing tag-like categorical data.
-- **Cards** — Use a plain Card for a single named field + value inside a detail panel (e.g. Scheduled Date, Job Value), a Record Card for a compact customer/company summary, or an Address Card for service/billing address with an inline map preview.
+- **Cards** — Use a plain Card for a single named field + value inside a detail panel (e.g. Scheduled Date, Job Value), a Record Card for a compact customer/company summary, or an Address Card for service/billing address with an inline map preview. On hub pages, use the Hub Section Card.
 - **Tables** — Use when listing operational records (work orders, invoices, customers) that need side-by-side field comparison, sortable columns, or bulk row selection via checkboxes.
-- **Stats Cards** — Use when showing KPI totals/aggregates above a list, especially when each tile should double as a clickable filter.
+- **Stats Cards** — Use when showing totals above a list where each tile doubles as a clickable filter for that list (record and listing screens).
+- **KPI Card Grid** — Use for a row of headline metrics on a hub / overview page or dashboard that are read-only or open another page when clicked (e.g. "New today", "Conversion rate" with a `+12%` change badge). If clicking a tile should filter a list below it, use Stats Cards instead.
 - **Tab Bar** — Use when switching between related sub-sections of a detail page (e.g. panels of a work order or customer record), where only one section is visible at a time — optionally with a count badge for pending/total items, an unread dot for new activity, or a '+N more' overflow control when tabs exceed the available width.
 - **Sidebar Nav** — Use when the app has 5–8 persistent top-level destinations on desktop that must always stay reachable. Use the thin variant (icon-only) when icons are self-explanatory; use the compact variant (icon + label) when users are less familiar with the icon set.
 
@@ -69,14 +91,15 @@ If your port used different names or paths, the references below won't resolve a
 - **Details Center Panel** — Use as the tabbed centre column of a record detail page — Highlights (summary cards), related record tables, Description, and Activity — when the record has multiple distinct content domains that benefit from top-level tab switching rather than one long scroll.
 - **Full Details Page Layout** — Assemble it from the three composable pieces: Details Left Panel for identity, Details Center Panel for tabbed content, and Details Right Sidebar Nav for contextual panels.
 - **Filter Panel** — Use it when list filtering needs multiple simultaneous conditions, or when the field set is too large for inline Filter Chips or a plain Search Input to handle.
+- **Hub Page Layout** — Use for a module's hub / overview page (see *Page types*): centred 85rem container, in-page title, KPI row, `rounded-3xl` section cards with divider-less list rows, and the hub listing toolbar.
 - **Reorderable List** — Use to let users drag-reorder or show/hide a small (3–12) set of named items — customizing tab order, toggling panel visibility, or setting sort-criteria priority — inside a 'Customize' panel where the preference must persist across sessions.
 
 ---
 
 ## General Patterns
 
-1. **Breadcrumb on every page** — Every new page must render `<Breadcrumb />` component.
-2. **Table is the only table** — Use the ported `Table` component app-wide; pair bulk row selection with `Snackbar` for bulk-action controls.
+1. **Breadcrumb on record, listing and details pages** — Every record, listing and details page must render `<Breadcrumb />`. Hub / overview pages show an in-page `h1` instead (see *Page types*).
+2. **Table is the only table** — Use the ported `Table` component app-wide for tabular records; pair bulk row selection with `Snackbar` for bulk-action controls. A short preview list inside a hub section card uses hub list rows, not a table.
 3. **DrawerPanel for record detail viewing** — Any record detail viewing from any page should use `<DrawerPanel />`.
 4. **Shimmer only, never a spinner** — Any loading state must render `<Shimmer />`.
 5. **DetailsPageLayout is definitive** — It is the definitive layout for any record detail page.

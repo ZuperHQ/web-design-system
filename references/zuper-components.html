@@ -19,9 +19,16 @@
           '3xl':  '1.5rem',
           '4xl':  '2rem',
         },
+        screens: {
+          sm: '600px',
+          md: '960px',
+          lg: '1280px',
+          xl: '1440px',
+        },
         extend: {
           spacing: {
-            '15': '3.75rem', '26': '6.5rem', '30': '7.5rem', '90': '22.5rem',
+            '13': '3.25rem', '15': '3.75rem', '18': '4.5rem', '22': '5.5rem',
+            '26': '6.5rem', '30': '7.5rem', '50': '12.5rem', '90': '22.5rem',
           }
         }
       }
@@ -31,6 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
   <style>
     /* design-tokens:start */
+    html { font-size: 14px; line-height: 1.5; }
     body { font-family: 'Inter', sans-serif; }
     .bg-primary { background-color: #1E293B; }
     .text-primary { color: #1E293B; }
@@ -60,6 +68,7 @@
     /* design-tokens:start */
     .expansion-chevron { transition: transform 200ms ease; }
     .expansion-content { overflow: hidden; max-height: 0; transition: max-height 250ms ease; }
+    .expansion-chevron-open { transform: rotate(90deg); }
     .expansion-content.open { max-height: 600px; }
     .table-header-cell { position: relative; }
     .column-resize-handle {
@@ -75,6 +84,16 @@
     }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
     .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .hub-page { max-width: 85rem; }
+    .kpi-card-scroller { --kpi-fade-start: 0px; --kpi-fade-end: 0px; scrollbar-width: none; }
+    .kpi-card-scroller::-webkit-scrollbar { display: none; }
+    .kpi-card-scroller--fade-start,
+    .kpi-card-scroller--fade-end {
+      -webkit-mask-image: linear-gradient(to right, transparent, black var(--kpi-fade-start), black calc(100% - var(--kpi-fade-end)), transparent);
+      mask-image: linear-gradient(to right, transparent, black var(--kpi-fade-start), black calc(100% - var(--kpi-fade-end)), transparent);
+    }
+    .kpi-card-scroller--fade-start { --kpi-fade-start: 4rem; }
+    .kpi-card-scroller--fade-end { --kpi-fade-end: 4rem; }
     /* design-tokens:end */
     .drawer-demo-closed { transform: translateX(calc(100% + 12px)); }
   </style>
@@ -83,8 +102,26 @@
 
   <!-- SIDEBAR -->
   <nav id="sidebar" class="bg-white border-r border-gray-200 px-3 py-4 overflow-y-auto zuper-scrollbar">
-    <div class="text-base font-bold text-gray-800 px-2 mb-5">Zuper Pro · Components</div>
-    <div class="space-y-5">
+    <div class="text-base font-medium text-gray-800 px-2 mb-3">Zuper Pro · Components</div>
+    <!-- Component search: filters the links below by name and by section content -->
+    <div class="sticky -top-4 z-10 bg-white pt-1 pb-3 mb-2">
+      <div class="relative">
+        <input id="component-search" type="text" placeholder="Search components" autocomplete="off" class="peer ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-200 outline-none focus:border-gray-400 text-base text-gray-600 placeholder:text-base placeholder:text-gray-400" aria-label="Search components">
+        <div class="text-gray-600 pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+        </div>
+        <button id="component-search-clear" type="button" class="absolute inset-y-0 end-0 items-center pe-2.5 text-gray-400 hover:text-gray-600" style="display:none" aria-label="Clear search">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="px-2 mt-1.5 text-sm text-gray-400 leading-tight">Press / to search, Enter to jump</div>
+    </div>
+    <div id="component-search-empty" class="px-2 py-4 text-base text-gray-500" style="display:none">No components match.</div>
+    <div id="component-nav" class="space-y-5">
       <div>
         <div class="px-2 mb-1.5 text-base font-medium text-gray-800 leading-tight">Foundations</div>
         <a href="#colors" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Colors</a>
@@ -111,6 +148,7 @@
         <a href="#cards" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Cards</a>
         <a href="#tables" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Tables</a>
         <a href="#stats-cards" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Stats Cards</a>
+        <a href="#kpi-card-grid" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">KPI Card Grid</a>
       </div>
       <div>
         <div class="px-2 mb-1.5 text-base font-medium text-gray-800 leading-tight">Navigation</div>
@@ -150,6 +188,7 @@
         </div>
         <a href="#filter-panel" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Filter Panel</a>
         <a href="#reorderable-list" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Reorderable List</a>
+        <a href="#hub-page-layout" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Hub Page Layout</a>
       </div>
     </div>
   </nav>
@@ -163,7 +202,7 @@
 
     <!-- COLORS -->
     <section id="colors" class="bg-theme-light rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Colors</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Colors</h2>
       <div class="grid grid-cols-7 gap-4">
         <div>
           <div class="h-12 rounded-lg" style="background:#1E293B"></div>
@@ -235,108 +274,91 @@
 
     <!-- TYPOGRAPHY -->
     <section id="typography" class="bg-theme-light rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Typography</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Typography</h2>
       <table class="w-full">
         <thead>
           <tr class="border-b border-border">
             <th class="text-left py-2 pr-4 text-sm font-medium text-gray-800 leading-tight w-24">Class</th>
             <th class="text-left py-2 pr-4 text-sm font-medium text-gray-800 leading-tight w-20">rem</th>
-            <th class="text-left py-2 pr-6 text-sm font-medium text-gray-800 leading-tight">300</th>
             <th class="text-left py-2 pr-6 text-sm font-medium text-gray-800 leading-tight">400</th>
             <th class="text-left py-2 pr-6 text-sm font-medium text-gray-800 leading-tight">500</th>
             <th class="text-left py-2 pr-6 text-sm font-medium text-gray-800 leading-tight">600</th>
-            <th class="text-left py-2 pr-6 text-sm font-medium text-gray-800 leading-tight">700</th>
-            <th class="text-left py-2 text-sm font-medium text-gray-800 leading-tight">800</th>
           </tr>
         </thead>
         <tbody>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-xs</td>
             <td class="py-2 pr-4 text-base text-gray-600">0.625rem</td>
-            <td class="py-2 pr-6 text-xs font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-xs font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-xs font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-xs font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-xs font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-xs font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-sm</td>
             <td class="py-2 pr-4 text-base text-gray-600">0.75rem</td>
-            <td class="py-2 pr-6 text-sm font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-sm font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-sm font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-sm font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-sm font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-sm font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-md</td>
             <td class="py-2 pr-4 text-base text-gray-600">0.8125rem</td>
-            <td class="py-2 pr-6 text-md font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-md font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-md font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-md font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-md font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-md font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-base</td>
             <td class="py-2 pr-4 text-base text-gray-600">0.9rem</td>
-            <td class="py-2 pr-6 text-base font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-base font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-base font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-base font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-base font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-base font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-lg</td>
             <td class="py-2 pr-4 text-base text-gray-600">1rem</td>
-            <td class="py-2 pr-6 text-lg font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-lg font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-lg font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-lg font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-lg font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-lg font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-xl</td>
             <td class="py-2 pr-4 text-base text-gray-600">1.125rem</td>
-            <td class="py-2 pr-6 text-xl font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-xl font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-xl font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-xl font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-xl font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-xl font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-2xl</td>
             <td class="py-2 pr-4 text-base text-gray-600">1.25rem</td>
-            <td class="py-2 pr-6 text-2xl font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-2xl font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-2xl font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-2xl font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-2xl font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-2xl font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
           <tr class="border-b border-border">
             <td class="py-2 pr-4 text-base text-gray-600 font-mono">text-3xl</td>
             <td class="py-2 pr-4 text-base text-gray-600">1.5rem</td>
-            <td class="py-2 pr-6 text-3xl font-light text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-3xl font-normal text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-3xl font-medium text-gray-800">The quick brown fox</td>
             <td class="py-2 pr-6 text-3xl font-semibold text-gray-800">The quick brown fox</td>
-            <td class="py-2 pr-6 text-3xl font-bold text-gray-800">The quick brown fox</td>
-            <td class="py-2 text-3xl font-extrabold text-gray-800">The quick brown fox</td>
           </tr>
         </tbody>
       </table>
+      <h3 class="text-base font-medium text-gray-800 leading-tight mt-8 mb-4">Text levels</h3>
+      <div class="flex flex-col gap-3">
+        <div class="flex items-baseline gap-4"><span class="w-40 text-sm text-gray-500 font-mono">h1 · hub only</span><span class="text-3xl font-medium text-gray-800 leading-tight">Page title</span></div>
+        <div class="flex items-baseline gap-4"><span class="w-40 text-sm text-gray-500 font-mono">h2 · hub only</span><span class="text-xl font-medium text-gray-800 leading-tight">Hub section title</span></div>
+        <div class="flex items-baseline gap-4"><span class="w-40 text-sm text-gray-500 font-mono">panel / card</span><span class="text-lg font-medium text-gray-800 leading-tight">Panel or card title</span></div>
+        <div class="flex items-baseline gap-4"><span class="w-40 text-sm text-gray-500 font-mono">big number</span><span class="text-2xl font-semibold text-gray-800 leading-tight">4.8%</span></div>
+        <div class="flex items-baseline gap-4"><span class="w-40 text-sm text-gray-500 font-mono">row title / label</span><span class="text-base font-medium text-gray-700 leading-tight">Maria Lopez</span></div>
+        <div class="flex items-baseline gap-4"><span class="w-40 text-sm text-gray-500 font-mono">secondary</span><span class="text-sm text-gray-500 leading-tight">No follow-up for 5 days · 2h ago</span></div>
+      </div>
+      <p class="mt-4 text-md text-gray-500">font-semibold is only for big numbers; font-bold and font-extrabold are not used.</p>
     </section>
 
     <!-- SPACING & ICONS -->
     <section id="spacing-icons" class="bg-theme-light rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Spacing &amp; Icons</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Spacing &amp; Icons</h2>
 
       <!-- Spacing Scale -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-3">Spacing Scale</h3>
@@ -597,7 +619,7 @@
 
     <!-- BUTTONS -->
     <section id="buttons" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Buttons</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Buttons</h2>
 
       <!-- Ghost / Text Button -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Ghost / Text Button</h3>
@@ -733,7 +755,7 @@
 
     <!-- ICON BUTTONS -->
     <section id="icon-buttons" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Icon Buttons</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Icon Buttons</h2>
       <div class="flex items-start gap-6">
         <div>
           <button class="h-9 w-9 inline-flex justify-center items-center gap-x-2 px-2 rounded-lg border bg-white text-gray-600 cursor-pointer">
@@ -776,30 +798,35 @@
 
     <!-- TOGGLES & SEGMENTS -->
     <section id="toggles-segments" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Toggles &amp; Segments</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Toggles &amp; Segments</h2>
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Segmented Toggle</h3>
       <div class="flex items-start gap-6">
         <div>
-          <div class="flex rounded-lg bg-gray-100 h-8 p-0.5">
-            <button class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium bg-white text-gray-600">Quotes</button>
-            <button class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium text-gray-500">Invoices</button>
+          <div class="inline-flex rounded-lg bg-gray-100 h-8 p-0.5" role="group" aria-label="Document type">
+            <button type="button" aria-pressed="true" class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium hover:text-gray-600 bg-white text-gray-600">Quotes</button>
+            <button type="button" aria-pressed="false" class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium hover:text-gray-600 text-gray-500">Invoices</button>
           </div>
-          <div class="state-label">First active</div>
+          <div class="state-label">First active (hover an inactive segment: text-gray-600)</div>
         </div>
         <div>
-          <div class="flex rounded-lg bg-gray-100 h-8 p-0.5">
-            <button class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium text-gray-500">Quotes</button>
-            <button class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium bg-white text-gray-600">Invoices</button>
+          <div class="inline-flex rounded-lg bg-gray-100 h-8 p-0.5" role="group" aria-label="Document type">
+            <button type="button" aria-pressed="false" class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium hover:text-gray-600 text-gray-500">Quotes</button>
+            <button type="button" aria-pressed="true" class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium hover:text-gray-600 bg-white text-gray-600">Invoices</button>
           </div>
           <div class="state-label">Second active</div>
         </div>
-        <div>
-          <div class="flex rounded-lg bg-gray-100 h-8 p-0.5">
-            <button class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium text-gray-600">Quotes</button>
-            <button class="px-3 flex items-center justify-center rounded-lg transition-all h-7 text-md font-medium bg-white text-gray-600">Invoices</button>
+      </div>
+      <h3 class="text-base font-medium text-gray-800 leading-tight mt-8 mb-4">With count (hub listing status filter)</h3>
+      <div class="w-80">
+        <div class="min-w-0 overflow-x-auto scrollbar-hide">
+          <div class="inline-flex rounded-lg bg-gray-100 h-8 p-0.5" role="group" aria-label="Campaign status">
+            <button type="button" aria-pressed="true" class="px-3 flex-shrink-0 flex items-center justify-center gap-1.5 rounded-lg transition-all h-7 text-md font-medium whitespace-nowrap select-none hover:text-gray-600 bg-white text-gray-600">All <span class="text-sm font-normal text-gray-500 leading-tight">24</span></button>
+            <button type="button" aria-pressed="false" class="px-3 flex-shrink-0 flex items-center justify-center gap-1.5 rounded-lg transition-all h-7 text-md font-medium whitespace-nowrap select-none hover:text-gray-600 text-gray-500">Active <span class="text-sm font-normal text-gray-500 leading-tight">9</span></button>
+            <button type="button" aria-pressed="false" class="px-3 flex-shrink-0 flex items-center justify-center gap-1.5 rounded-lg transition-all h-7 text-md font-medium whitespace-nowrap select-none hover:text-gray-600 text-gray-500">Scheduled <span class="text-sm font-normal text-gray-500 leading-tight">3</span></button>
+            <button type="button" aria-pressed="false" class="px-3 flex-shrink-0 flex items-center justify-center gap-1.5 rounded-lg transition-all h-7 text-md font-medium whitespace-nowrap select-none hover:text-gray-600 text-gray-500">Completed <span class="text-sm font-normal text-gray-500 leading-tight">12</span></button>
           </div>
-          <div class="state-label">Hover inactive</div>
         </div>
+        <div class="state-label">Scrolls sideways when narrower than its segments</div>
       </div>
     </section>
 
@@ -809,7 +836,7 @@
 
     <!-- TEXT INPUTS -->
     <section id="text-inputs" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Text Inputs</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Text Inputs</h2>
       <div class="flex items-start gap-6 flex-wrap">
         <div class="w-56">
           <input type="text" placeholder="Placeholder" class="h-9 w-full rounded-lg border border-border bg-white px-2 text-base text-gray-600 placeholder-gray-400 focus:border-gray-400 focus:outline-none">
@@ -833,7 +860,7 @@
 
     <!-- SELECT / DROPDOWN -->
     <section id="select-dropdown" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Select / Dropdown</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Select / Dropdown</h2>
       <div class="flex items-start gap-8 flex-wrap">
         <div class="w-48">
           <div class="h-9 w-full rounded-lg border border-border bg-white px-2 text-base text-gray-600 flex items-center justify-between cursor-pointer">
@@ -932,7 +959,7 @@
 
     <!-- CHECKBOX & TOGGLE -->
     <section id="checkbox-toggle" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Checkbox &amp; Toggle</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Checkbox &amp; Toggle</h2>
       <div class="flex items-start gap-10">
         <div>
           <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Checkbox</h3>
@@ -997,7 +1024,7 @@
 
     <!-- FORM LAYOUT -->
     <section id="form-layout" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Form Layout</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Form Layout</h2>
 
       <!-- Wide panel (>50% width) → 4 columns -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Wide panel · <code class="text-md text-gray-500">grid-cols-4</code></h3>
@@ -1070,7 +1097,7 @@
 
     <!-- EXPANSION PANEL -->
     <section id="expansion-panel" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Expansion Panel</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Expansion Panel</h2>
 
       <!-- Stacked / continuous panels -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Stacked panels</h3>
@@ -1081,8 +1108,8 @@
             <!-- Panel 1: Open with item card -->
             <div class="bg-white group expansion-panel-item mt-2">
               <div class="h-9 py-1 flex items-center justify-between w-full bg-white select-none">
-                <button type="button" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 focus:outline-none text-left text-gray-700">
-                  <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron" style="transform: rotate(90deg) translateY(0.5px) translateX(-1px);"></i>
+                <button type="button" aria-expanded="true" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-700 focus:outline-none text-left text-gray-700">
+                  <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron expansion-chevron-open" aria-hidden="true"></i>
                   <span class="text-base font-medium leading-tight truncate">Assigned To</span>
                   <span class="ml-1.5 text-md text-gray-500 shrink-0">(1)</span>
                 </button>
@@ -1117,8 +1144,8 @@
             <!-- Panel 2: Open with empty state -->
             <div class="bg-white group expansion-panel-item">
               <div class="h-9 py-1 flex items-center justify-between w-full bg-white select-none">
-                <button type="button" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 focus:outline-none text-left text-gray-700">
-                  <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron" style="transform: rotate(90deg) translateY(0.5px) translateX(-1px);"></i>
+                <button type="button" aria-expanded="true" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-700 focus:outline-none text-left text-gray-700">
+                  <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron expansion-chevron-open" aria-hidden="true"></i>
                   <span class="text-base font-medium leading-tight truncate">Timelog Summary</span>
                 </button>
                 <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1137,8 +1164,8 @@
             <!-- Panel 3: Closed -->
             <div class="bg-white group expansion-panel-item">
               <div class="h-9 py-1 flex items-center justify-between w-full bg-white select-none">
-                <button type="button" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 focus:outline-none text-left text-gray-500">
-                  <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron"></i>
+                <button type="button" aria-expanded="false" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-700 focus:outline-none text-left text-gray-500">
+                  <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron" aria-hidden="true"></i>
                   <span class="text-base font-medium leading-tight truncate">Customer</span>
                 </button>
                 <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1169,8 +1196,8 @@
             <div class="px-2 py-2">
               <div class="bg-white group expansion-panel-item">
                 <div class="h-9 py-1 flex items-center justify-between w-full bg-white select-none">
-                  <button type="button" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 focus:outline-none text-left text-gray-700">
-                    <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron" style="transform: rotate(90deg) translateY(0.5px) translateX(-1px);"></i>
+                  <button type="button" aria-expanded="true" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-700 focus:outline-none text-left text-gray-700">
+                    <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron expansion-chevron-open" aria-hidden="true"></i>
                     <span class="text-base font-medium leading-tight truncate">Section Title</span>
                   </button>
                   <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1196,8 +1223,8 @@
             <div class="px-2 py-2">
               <div class="bg-white group expansion-panel-item">
                 <div class="h-9 py-1 flex items-center justify-between w-full bg-white select-none">
-                  <button type="button" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 focus:outline-none text-left text-gray-500">
-                    <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron"></i>
+                  <button type="button" aria-expanded="false" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-700 focus:outline-none text-left text-gray-500">
+                    <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron" aria-hidden="true"></i>
                     <span class="text-base font-medium leading-tight truncate">Section Title</span>
                   </button>
                   <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1218,6 +1245,55 @@
         </div>
 
       </div>
+      <h3 class="text-base font-medium text-gray-800 leading-tight mt-8 mb-4">Trailing chevron (one block inside a drawer body)</h3>
+      <div class="flex items-start gap-8">
+        <div class="w-72">
+          <div class="bg-white group expansion-panel-item">
+            <div class="h-9 py-1 flex items-center justify-between w-full bg-white select-none">
+              <button type="button" aria-expanded="true" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-700 focus:outline-none text-left text-gray-700">
+                <span class="text-base font-medium leading-tight truncate">Details</span>
+                <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron expansion-chevron-open" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="expansion-content open">
+              <div class="pt-1 w-full flex flex-col space-y-3">
+                <div class="flex justify-between items-center gap-3">
+                  <span class="text-md font-normal text-gray-600 leading-tight whitespace-nowrap shrink-0">Payment mode</span>
+                  <span class="text-md font-medium text-gray-800 leading-tight text-right truncate">Card</span>
+                </div>
+                <div class="flex justify-between items-center gap-3">
+                  <span class="text-md font-normal text-gray-600 leading-tight whitespace-nowrap shrink-0">Reference number</span>
+                  <span class="text-md font-medium text-gray-800 leading-tight text-right truncate">ch_3PqL8x2eZvKYlo2C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="state-label">Open</div>
+        </div>
+        <div class="w-72">
+          <div class="bg-white group expansion-panel-item">
+            <div class="h-9 py-1 flex items-center justify-between w-full bg-white select-none">
+              <button type="button" aria-expanded="false" class="expansion-toggle min-w-0 flex items-center space-x-1 pl-1 pr-1.5 py-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-700 focus:outline-none text-left text-gray-500">
+                <span class="text-base font-medium leading-tight truncate">Details</span>
+                <i class="ti ti-chevron-right flex-shrink-0 expansion-chevron" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="expansion-content">
+              <div class="pt-1 w-full flex flex-col space-y-3">
+                <div class="flex justify-between items-center gap-3">
+                  <span class="text-md font-normal text-gray-600 leading-tight whitespace-nowrap shrink-0">Payment mode</span>
+                  <span class="text-md font-medium text-gray-800 leading-tight text-right truncate">Card</span>
+                </div>
+                <div class="flex justify-between items-center gap-3">
+                  <span class="text-md font-normal text-gray-600 leading-tight whitespace-nowrap shrink-0">Reference number</span>
+                  <span class="text-md font-medium text-gray-800 leading-tight text-right truncate">ch_3PqL8x2eZvKYlo2C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="state-label">Closed</div>
+        </div>
+      </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════
@@ -1226,7 +1302,7 @@
 
     <!-- BADGES & TAGS -->
     <section id="badges-tags" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Badges &amp; Tags</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Badges &amp; Tags</h2>
 
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Status / Priority Badge</h3>
       <div class="flex items-start gap-4 mb-6">
@@ -1329,7 +1405,7 @@
 
     <!-- CARDS -->
     <section id="cards" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Cards</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Cards</h2>
 
       <div class="flex flex-wrap gap-3">
 
@@ -1341,7 +1417,7 @@
                 <i class="flex-shrink-0 text-gray-500 text-lg ti ti-calendar-due"></i>
                 <span class="text-md text-gray-500 leading-tight truncate">Scheduled Date</span>
               </div>
-              <div class="flex items-center gap-0.5 flex-shrink-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-150 absolute right-2 bg-white">
+              <div class="flex items-center gap-0.5 flex-shrink-0">
                 <button type="button" class="rounded flex items-center text-gray-500 hover:text-gray-800 transition-colors" title="Manually Schedule">
                   <i class="leading-none p-1 text-md ti ti-calendar-event"></i>
                 </button>
@@ -1352,7 +1428,7 @@
             </div>
             <span class="font-medium leading-tight text-gray-800 text-lg">17-Jun → 28-Jun</span>
           </div>
-          <div class="state-label">Actions on hover</div>
+          <div class="state-label">Actions always visible</div>
         </div>
 
         <!-- Non-clickable with single edit action, monetary -->
@@ -1363,7 +1439,7 @@
                 <i class="flex-shrink-0 text-gray-500 text-lg ti ti-currency-dollar"></i>
                 <span class="text-md text-gray-500 leading-tight truncate">Job Value</span>
               </div>
-              <div class="flex items-center gap-0.5 flex-shrink-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-150 absolute right-2 bg-white">
+              <div class="flex items-center gap-0.5 flex-shrink-0">
                 <button type="button" class="rounded flex items-center text-gray-500 hover:text-gray-800 transition-colors" title="Edit">
                   <i class="leading-none p-1 text-md ti ti-pencil"></i>
                 </button>
@@ -1426,7 +1502,7 @@
             <i class="ti ti-current-location"></i>
             Address
           </div>
-          <span class="inline-flex items-center space-x-3 invisible opacity-0 group-hover/addr:visible group-hover/addr:opacity-100 transition-opacity duration-150">
+          <span class="inline-flex items-center space-x-3">
             <button type="button" class="p-1 flex items-center justify-center border border-border rounded-lg transition-colors duration-200 cursor-pointer text-gray-500 hover:text-gray-800 hover:bg-gray-100 bg-white" title="Edit">
               <i class="ti ti-pencil"></i>
             </button>
@@ -1532,8 +1608,8 @@
                 <span class="leading-tight text-base">1</span>
               </button>
             </div>
-            <!-- Hover action buttons -->
-            <div class="flex items-center space-x-2 flex-shrink-0 opacity-0 pointer-events-none transition-opacity duration-200 group-hover/card:opacity-100 group-hover/card:pointer-events-auto">
+            <!-- Action buttons (always visible) -->
+            <div class="flex items-center space-x-2 flex-shrink-0">
               <button type="button" class="flex flex-shrink-0 border border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg items-center justify-center h-7 w-7 cursor-pointer" title="Email">
                 <em class="ti ti-mail text-lg"></em>
               </button>
@@ -1562,7 +1638,7 @@
           </div>
 
         </div>
-        <div class="state-label">Hover to reveal email / phone actions</div>
+        <div class="state-label">Email / phone actions always visible</div>
       </div>
 
       </div>
@@ -1570,7 +1646,7 @@
 
     <!-- TABLES -->
     <section id="tables" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Tables</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Tables</h2>
 
       <!-- 1. DEFAULT TABLE -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Default</h3>
@@ -2015,7 +2091,7 @@
 
     <!-- STATS CARDS -->
     <section id="stats-cards" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Stats Cards</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Stats Cards</h2>
       <div class="flex space-x-3 m-3 select-none relative z-[2]">
 
         <!-- Default -->
@@ -2074,13 +2150,204 @@
       </div>
     </section>
 
+    <!-- KPI CARD GRID (hub / overview pages) -->
+    <section id="kpi-card-grid" class="bg-white rounded-lg p-8 shadow-xs">
+      <h2 class="text-xl font-medium text-gray-800 mb-2">KPI Card Grid</h2>
+      <p class="text-md text-gray-500 mb-6">Hub / overview pages only. Read-only or navigating; for list filters use Stats Cards.</p>
+      <div class="bg-theme-light rounded-lg p-4 flex flex-col gap-8">
+        <div>
+          <h3 class="text-base font-medium text-gray-800 leading-tight mb-3">Default and clickable (first two cards are buttons)</h3>
+          <div class="relative" data-kpi-row>
+          <div class="kpi-card-scroller flex gap-3 overflow-x-auto snap-x snap-proximity scroll-px-1 -m-1 p-1" data-kpi-scroller>
+            <button type="button" data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2 text-left cursor-pointer transition-colors hover:bg-gray-50 hover:border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">New today</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+12%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">24</span>
+            </button>
+            <button type="button" data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2 text-left cursor-pointer transition-colors hover:bg-gray-50 hover:border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Open leads</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+3.4%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">312</span>
+            </button>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Conversion rate</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-red-600 bg-red-50">-2.1%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">4.8%</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Avg. response time</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-gray-600 bg-gray-100">0%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">2h 15m</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Won this month</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+6%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">18</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Lost this month</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-red-600 bg-red-50">-1%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">7</span>
+            </div>
+          </div>
+          <button type="button" data-kpi-scroll="start" aria-label="Previous"
+            class="absolute left-1 top-1/2 -translate-y-1/2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-md hover:bg-gray-50">
+            <i class="ti ti-chevron-left text-xl" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-kpi-scroll="end" aria-label="Next"
+            class="absolute right-1 top-1/2 -translate-y-1/2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-md hover:bg-gray-50">
+            <i class="ti ti-chevron-right text-xl" aria-hidden="true"></i>
+          </button>
+        </div>
+        </div>
+        <div class="max-w-xl">
+          <h3 class="text-base font-medium text-gray-800 leading-tight mb-3">Overflow: 10 cards in a narrow row (chevrons and edge fade only on a side with hidden cards)</h3>
+          <div class="relative" data-kpi-row>
+          <div class="kpi-card-scroller flex gap-3 overflow-x-auto snap-x snap-proximity scroll-px-1 -m-1 p-1" data-kpi-scroller>
+            <button type="button" data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2 text-left cursor-pointer transition-colors hover:bg-gray-50 hover:border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">New today</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+12%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">24</span>
+            </button>
+            <button type="button" data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2 text-left cursor-pointer transition-colors hover:bg-gray-50 hover:border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Open leads</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+3.4%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">312</span>
+            </button>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Conversion rate</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-red-600 bg-red-50">-2.1%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">4.8%</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Avg. response time</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-gray-600 bg-gray-100">0%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">2h 15m</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Won this month</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+6%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">18</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Lost this month</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-red-600 bg-red-50">-1%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">7</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Follow-ups due</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">41</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Pipeline value</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+9%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">$84.2K</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Meetings booked</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+2</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">12</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Unassigned</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">5</span>
+            </div>
+          </div>
+          <button type="button" data-kpi-scroll="start" aria-label="Previous"
+            class="absolute left-1 top-1/2 -translate-y-1/2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-md hover:bg-gray-50">
+            <i class="ti ti-chevron-left text-xl" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-kpi-scroll="end" aria-label="Next"
+            class="absolute right-1 top-1/2 -translate-y-1/2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-md hover:bg-gray-50">
+            <i class="ti ti-chevron-right text-xl" aria-hidden="true"></i>
+          </button>
+        </div>
+        </div>
+        <div>
+          <h3 class="text-base font-medium text-gray-800 leading-tight mb-3">Loading</h3>
+          <div class="flex gap-3 overflow-hidden" aria-busy="true">
+            <div class="flex-1 min-w-50 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-3" aria-hidden="true">
+              <div class="h-3 w-2/3 bg-gray-100 rounded animate-shimmer"></div>
+              <div class="h-6 w-1/3 bg-gray-100 rounded animate-shimmer"></div>
+            </div>
+            <div class="flex-1 min-w-50 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-3" aria-hidden="true">
+              <div class="h-3 w-2/3 bg-gray-100 rounded animate-shimmer"></div>
+              <div class="h-6 w-1/3 bg-gray-100 rounded animate-shimmer"></div>
+            </div>
+            <div class="flex-1 min-w-50 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-3" aria-hidden="true">
+              <div class="h-3 w-2/3 bg-gray-100 rounded animate-shimmer"></div>
+              <div class="h-6 w-1/3 bg-gray-100 rounded animate-shimmer"></div>
+            </div>
+            <div class="flex-1 min-w-50 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-3" aria-hidden="true">
+              <div class="h-3 w-2/3 bg-gray-100 rounded animate-shimmer"></div>
+              <div class="h-6 w-1/3 bg-gray-100 rounded animate-shimmer"></div>
+            </div>
+            <div class="flex-1 min-w-50 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-3" aria-hidden="true">
+              <div class="h-3 w-2/3 bg-gray-100 rounded animate-shimmer"></div>
+              <div class="h-6 w-1/3 bg-gray-100 rounded animate-shimmer"></div>
+            </div>
+            <div class="flex-1 min-w-50 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-3" aria-hidden="true">
+              <div class="h-3 w-2/3 bg-gray-100 rounded animate-shimmer"></div>
+              <div class="h-6 w-1/3 bg-gray-100 rounded animate-shimmer"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-base font-medium text-gray-800 leading-tight mb-3">Error (inline bar)</h3>
+          <div role="alert" class="rounded-2xl border border-gray-100 bg-white shadow-sm p-4 flex items-center justify-between gap-3">
+            <p class="flex items-center gap-2 text-base text-gray-500 leading-tight">
+              <i class="ti ti-alert-circle text-lg text-gray-400" aria-hidden="true"></i>
+              Couldn't load lead stats.
+            </p>
+            <button type="button" class="inline-flex items-center space-x-1 text-md font-medium leading-tight border border-border text-gray-600 hover:bg-gray-50 px-1.5 py-1 rounded-lg cursor-pointer">
+              <i class="ti ti-refresh" aria-hidden="true"></i>
+              <span>Retry</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
     <!-- ═══════════════════════════════════════════════════
          NAVIGATION
     ════════════════════════════════════════════════════ -->
 
     <!-- TAB BAR -->
     <section id="tab-bar" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Tab Bar</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Tab Bar</h2>
 
       <!-- ── New UI ── -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">New UI</h3>
@@ -2175,7 +2442,7 @@
 
     <!-- SIDEBAR NAV -->
     <section id="sidebar-nav" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Sidebar Nav</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Sidebar Nav</h2>
       <div class="flex items-start gap-10">
 
         <!-- Thin appearance (80px, icon-only) -->
@@ -2285,7 +2552,7 @@
 
     <!-- BREADCRUMB -->
     <section id="breadcrumb" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Breadcrumb</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Breadcrumb</h2>
 
       <!-- Breadcrumb with parent + child + count + action buttons -->
       <div class="flex items-center bg-white border border-gray-200 border-b-0 h-14 select-none" style="border-radius: 1rem 1rem 0px 0px; width: calc(100% - 0.8rem);">
@@ -2334,7 +2601,7 @@
 
     <!-- TOOLBAR ROW -->
     <section id="toolbar-row" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Toolbar Row</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Toolbar Row</h2>
 
       <!-- State 1: Filter inactive + dashed pinned chips -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Default (filter inactive, pinned chips with no value)</h3>
@@ -2525,7 +2792,7 @@
 
     <!-- FILTER CHIPS -->
     <section id="filter-chips" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Filter Chips (Pinned Filters)</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Filter Chips (Pinned Filters)</h2>
 
       <!-- All chip states side by side -->
       <div class="flex items-center gap-3 flex-wrap">
@@ -2687,12 +2954,12 @@
 
     <!-- SEARCH INPUT -->
     <section id="search-input" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Search Input</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Search Input</h2>
       <div class="flex items-start gap-6">
         <!-- Rest -->
         <div>
           <div class="relative">
-            <input type="text" placeholder="Search" class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-200 outline-none focus:border-gray-400 text-gray-600">
+            <input type="text" placeholder="Search" class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-200 outline-none focus:border-gray-400 text-base text-gray-600 placeholder:text-base placeholder:text-gray-400" aria-label="Search">
             <div class="text-gray-600 pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -2704,14 +2971,14 @@
         <!-- Active / With value -->
         <div>
           <div class="relative">
-            <input type="text" value="boiler" class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-400 outline-none focus:border-gray-400 text-gray-600">
+            <input type="text" value="boiler" class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-400 outline-none focus:border-gray-400 text-base text-gray-600 placeholder:text-base placeholder:text-gray-400" aria-label="Search">
             <div class="text-gray-600 pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
               </svg>
             </div>
             <!-- Clear button (shown when value exists) -->
-            <button class="text-gray-400 hover:text-gray-600 absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg outline-none">
+            <button type="button" aria-label="Clear search" class="text-gray-400 hover:text-gray-600 absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg outline-none">
               <i class="ti ti-x text-lg"></i>
             </button>
           </div>
@@ -2726,7 +2993,7 @@
 
     <!-- DROPDOWN MENU -->
     <section id="dropdown-menu" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Dropdown Menu</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Dropdown Menu</h2>
       <div class="flex items-start gap-8 flex-wrap">
 
         <!-- Single group (from details-left-panel rendered HTML) -->
@@ -2807,7 +3074,7 @@
 
     <!-- MODAL / DIALOG -->
     <section id="modal-dialog" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Modal / Dialog</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Modal / Dialog</h2>
 
       <!-- Confirmation dialog (zuper-dialog pattern) -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Confirmation dialog</h3>
@@ -2936,7 +3203,7 @@
 
     <!-- DRAWER PANEL -->
     <section id="drawer-panel" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Drawer Panel</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Drawer Panel</h2>
 
       <!-- Header variants -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Header variants</h3>
@@ -3147,7 +3414,7 @@
 
     <!-- LOADING SHIMMER -->
     <section id="loading-shimmer" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Loading Shimmer</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Loading Shimmer</h2>
 
       <!-- Table shimmer (from Tables section) -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Table (bg-gray-200)</h3>
@@ -3228,7 +3495,7 @@
 
     <!-- EMPTY STATES -->
     <section id="empty-states" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Empty States</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Empty States</h2>
       <div class="flex flex-col items-center justify-center py-16 text-center">
         <i class="ti ti-briefcase text-gray-300 mb-3" style="font-size:4rem"></i>
         <div class="text-base text-gray-600">No work orders found</div>
@@ -3239,7 +3506,7 @@
 
     <!-- TOAST / SNACKBAR -->
     <section id="toast-snackbar" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Toast / Snackbar</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Toast / Snackbar</h2>
 
       <!-- Toast (app-toast) — white card, fixed top-right, ring shadow -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Toast</h3>
@@ -3420,7 +3687,7 @@
 
     <!-- KANBAN COLUMN -->
     <section id="kanban-column" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Kanban Column</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Kanban Column</h2>
 
       <!-- Card states -->
       <h3 class="text-base font-medium text-gray-800 leading-tight mb-4">Card states</h3>
@@ -3677,7 +3944,7 @@
 
     <!-- DETAILS LEFT PANEL -->
     <section id="details-left-panel" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Details Left Panel</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Details Left Panel</h2>
 
       <div class="flex gap-8 items-start flex-wrap">
 
@@ -4035,7 +4302,7 @@
 
     <!-- DETAILS SIDEBAR NAV -->
     <section id="details-right-sidebar-nav" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Details Right Sidebar Nav</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Details Right Sidebar Nav</h2>
 
       <div class="flex gap-8 items-start flex-wrap">
 
@@ -4174,7 +4441,7 @@
 
     <!-- DETAILS CENTER PANEL -->
     <section id="details-center-panel" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Details Center Panel</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Details Center Panel</h2>
 
       <div class="flex gap-8 items-start flex-wrap">
 
@@ -4524,7 +4791,7 @@
 
     <!-- DETAILS PAGE LAYOUT -->
     <section id="details-page-layout" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Full Details Page Layout</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Full Details Page Layout</h2>
 
       <div class="space-y-8">
 
@@ -5068,7 +5335,7 @@
 
     <!-- FILTER PANEL -->
     <section id="filter-panel" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Filter Panel</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Filter Panel</h2>
 
       <div class="flex gap-8 items-start flex-wrap">
 
@@ -5265,7 +5532,7 @@
 
     <!-- REORDERABLE LIST -->
     <section id="reorderable-list" class="bg-white rounded-lg p-8 shadow-xs">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Reorderable List</h2>
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Reorderable List</h2>
       <div class="flex items-start gap-6 flex-wrap">
 
       <!-- Variant 1: with toggles (Customize Tab) -->
@@ -5457,6 +5724,166 @@
       </div>
     </section>
 
+    <!-- HUB PAGE LAYOUT (hub / overview pages) -->
+    <section id="hub-page-layout" class="bg-white rounded-lg p-8 shadow-xs">
+      <h2 class="text-xl font-medium text-gray-800 mb-2">Hub Page Layout</h2>
+      <p class="text-md text-gray-500 mb-6">A module's overview page (e.g. Lead Hub → Overview). Record, listing and details screens keep the breadcrumb, tables and flat cards.</p>
+      <div class="border border-border rounded-lg overflow-hidden">
+        <div class="flex flex-col flex-auto min-w-0 bg-theme-light">
+          <div class="w-full hub-page mx-auto flex flex-col gap-6 px-4 sm:px-6 py-6">
+            <h1 class="w-full text-3xl font-medium text-gray-800 leading-tight pt-2">Lead Hub</h1>
+            <div class="relative" data-kpi-row>
+          <div class="kpi-card-scroller flex gap-3 overflow-x-auto snap-x snap-proximity scroll-px-1 -m-1 p-1" data-kpi-scroller>
+            <button type="button" data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2 text-left cursor-pointer transition-colors hover:bg-gray-50 hover:border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">New today</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+12%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">24</span>
+            </button>
+            <button type="button" data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2 text-left cursor-pointer transition-colors hover:bg-gray-50 hover:border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-300">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Open leads</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+3.4%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">312</span>
+            </button>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Conversion rate</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-red-600 bg-red-50">-2.1%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">4.8%</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Avg. response time</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-gray-600 bg-gray-100">0%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">2h 15m</span>
+            </div>
+            <div data-kpi-card class="flex-1 min-w-50 snap-start rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-2">
+              <span class="flex items-start justify-between gap-2">
+                <span class="text-base text-gray-500 leading-tight">Won this month</span>
+                <span class="flex-shrink-0 rounded-md leading-tight px-1.5 py-0.5 text-md font-medium text-blue-500 bg-blue-50">+6%</span>
+              </span>
+              <span class="text-2xl font-semibold text-gray-800 leading-tight">18</span>
+            </div>
+          </div>
+          <button type="button" data-kpi-scroll="start" aria-label="Previous"
+            class="absolute left-1 top-1/2 -translate-y-1/2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-md hover:bg-gray-50">
+            <i class="ti ti-chevron-left text-xl" aria-hidden="true"></i>
+          </button>
+          <button type="button" data-kpi-scroll="end" aria-label="Next"
+            class="absolute right-1 top-1/2 -translate-y-1/2 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-md hover:bg-gray-50">
+            <i class="ti ti-chevron-right text-xl" aria-hidden="true"></i>
+          </button>
+        </div>
+            <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+              <div class="flex flex-col gap-6 lg:flex-1 lg:min-w-0">
+
+                <!-- Section card: loaded list -->
+                <section aria-labelledby="hub-na-title" class="rounded-3xl border border-gray-100 bg-white shadow-sm p-5 flex flex-col gap-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 id="hub-na-title" class="flex items-center gap-1.5 min-w-0 text-xl font-medium text-gray-800 leading-tight">Needs attention <span class="px-1.5 py-0.5 text-md font-normal border border-border rounded-lg bg-gray-50 text-gray-700 leading-tight">12</span></h2>
+                    <button type="button" class="flex-shrink-0 inline-flex items-center space-x-1 text-base leading-tight text-blue-500 hover:text-blue-700 px-1 py-0.5 rounded-md cursor-pointer">
+                <span>View all</span>
+              </button>
+                  </div>
+                  <div class="min-w-0 flex flex-col">
+                    <ul class="flex flex-col -mx-2">
+              <li>
+                <button type="button" class="group w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors hover:bg-gray-50">
+                  <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center text-amber-700">
+                    <i class="ti ti-clock" aria-hidden="true"></i>
+                  </span>
+                  <span class="flex flex-col min-w-0 flex-1">
+                    <span class="text-base font-medium text-gray-700 group-hover:text-gray-800 leading-tight truncate">Maria Lopez</span>
+                    <span class="text-sm text-gray-500 leading-tight mt-1 truncate">No follow-up for 5 days · 2h ago</span>
+                  </span>
+                  <i class="ti ti-chevron-right flex-shrink-0 text-gray-400 group-hover:text-gray-600" aria-hidden="true"></i>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="group w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors hover:bg-gray-50">
+                  <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center text-amber-700">
+                    <i class="ti ti-clock" aria-hidden="true"></i>
+                  </span>
+                  <span class="flex flex-col min-w-0 flex-1">
+                    <span class="text-base font-medium text-gray-700 group-hover:text-gray-800 leading-tight truncate">Northwind Roofing</span>
+                    <span class="text-sm text-gray-500 leading-tight mt-1 truncate">Quote sent, no reply +1 · 1d ago</span>
+                  </span>
+                  <i class="ti ti-chevron-right flex-shrink-0 text-gray-400 group-hover:text-gray-600" aria-hidden="true"></i>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="group w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors hover:bg-gray-50">
+                  <span class="flex-shrink-0 w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center text-amber-700">
+                    <i class="ti ti-clock" aria-hidden="true"></i>
+                  </span>
+                  <span class="flex flex-col min-w-0 flex-1">
+                    <span class="text-base font-medium text-gray-700 group-hover:text-gray-800 leading-tight truncate">James Carter</span>
+                    <span class="text-sm text-gray-500 leading-tight mt-1 truncate">High-value lead unassigned · 3h ago</span>
+                  </span>
+                  <i class="ti ti-chevron-right flex-shrink-0 text-gray-400 group-hover:text-gray-600" aria-hidden="true"></i>
+                </button>
+              </li>
+                    </ul>
+                  </div>
+                </section>
+
+                <!-- Section card: loading -->
+                <section aria-labelledby="hub-loading-title" class="rounded-3xl border border-gray-100 bg-white shadow-sm p-5 flex flex-col gap-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 id="hub-loading-title" class="text-xl font-medium text-gray-800 leading-tight">Recent activity</h2>
+                  </div>
+                  <div class="flex flex-col gap-3" aria-busy="true">
+                    <div class="h-10 w-full rounded-xl bg-gray-100 animate-shimmer" aria-hidden="true"></div>
+                    <div class="h-10 w-full rounded-xl bg-gray-100 animate-shimmer" aria-hidden="true"></div>
+                    <div class="h-10 w-full rounded-xl bg-gray-100 animate-shimmer" aria-hidden="true"></div>
+                  </div>
+                </section>
+              </div>
+              <div class="flex flex-col gap-6 lg:flex-1 lg:min-w-0">
+
+                <!-- Section card: empty (warm title + one factual sentence) -->
+                <section aria-labelledby="hub-tasks-title" class="rounded-3xl border border-gray-100 bg-white shadow-sm p-5 flex flex-col gap-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 id="hub-tasks-title" class="text-xl font-medium text-gray-800 leading-tight">Tasks</h2>
+                  </div>
+                  <div role="status" class="flex flex-col items-center gap-2 p-6 text-center">
+                    <i class="ti ti-checklist text-2xl text-gray-400" aria-hidden="true"></i>
+                    <p class="text-lg font-medium text-gray-700 leading-tight">All clear. Breathe easy.</p>
+                    <p class="text-md text-gray-500 leading-tight">No open lead tasks are assigned to you.</p>
+                    <button type="button" class="mt-2 inline-flex items-center space-x-1 text-md font-medium leading-tight border border-border text-gray-600 hover:bg-gray-50 px-1.5 py-1 rounded-lg cursor-pointer">
+                      <i class="ti ti-plus" aria-hidden="true"></i>
+                      <span>Add task</span>
+                    </button>
+                  </div>
+                </section>
+
+                <!-- Section card: error (centred block) -->
+                <section aria-labelledby="hub-funnel-title" class="rounded-3xl border border-gray-100 bg-white shadow-sm p-5 flex flex-col gap-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 id="hub-funnel-title" class="text-xl font-medium text-gray-800 leading-tight">Lead funnel</h2>
+                  </div>
+                  <div role="alert" class="p-6 flex flex-col items-center justify-center gap-2">
+                    <i class="ti ti-alert-circle text-2xl text-gray-400" aria-hidden="true"></i>
+                    <p class="text-base text-gray-500 leading-tight">Couldn't load the lead funnel.</p>
+                    <button type="button" class="inline-flex items-center space-x-1 text-md font-medium leading-tight border border-border text-gray-600 hover:bg-gray-50 px-1.5 py-1 rounded-lg cursor-pointer">
+              <i class="ti ti-refresh" aria-hidden="true"></i>
+              <span>Retry</span>
+            </button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
   </main>
   <script>
     // Pinned filter carousel — mirrors scrollToBeginning/scrollToEnd (150px steps, smooth)
@@ -5513,18 +5940,103 @@
         var chevron = this.querySelector('.expansion-chevron');
         var content = panel.querySelector('.expansion-content');
         var isOpen = content.classList.contains('open');
-        if (isOpen) {
-          content.classList.remove('open');
-          chevron.style.transform = '';
-        } else {
-          content.classList.add('open');
-          chevron.style.transform = 'rotate(90deg) translateY(0.5px) translateX(-1px)';
-        }
+        content.classList.toggle('open', !isOpen);
+        chevron.classList.toggle('expansion-chevron-open', !isOpen);
         this.classList.toggle('text-gray-700', !isOpen);
         this.classList.toggle('text-gray-500', isOpen);
         this.setAttribute('aria-expanded', String(!isOpen));
       });
     });
+
+    document.querySelectorAll('[data-kpi-row]').forEach(function(row) {
+      var scroller = row.querySelector('[data-kpi-scroller]');
+      var cards = scroller.querySelectorAll('[data-kpi-card]');
+      var prev = row.querySelector('[data-kpi-scroll="start"]');
+      var next = row.querySelector('[data-kpi-scroll="end"]');
+      // The chevrons are only rendered while a side has hidden cards; the demo hides them with display: none
+      // (the hidden attribute alone loses to the inline-flex class).
+      prev.style.display = 'none';
+      next.style.display = 'none';
+      if (!cards.length || typeof IntersectionObserver === 'undefined') return;
+      var first = cards[0], last = cards[cards.length - 1];
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var hidden = entry.intersectionRatio < 0.99;
+          if (entry.target === first) { prev.style.display = hidden ? '' : 'none'; scroller.classList.toggle('kpi-card-scroller--fade-start', hidden); }
+          if (entry.target === last) { next.style.display = hidden ? '' : 'none'; scroller.classList.toggle('kpi-card-scroller--fade-end', hidden); }
+        });
+      }, { root: scroller, threshold: 0.99 });
+      observer.observe(first);
+      if (last !== first) observer.observe(last);
+      [[prev, -1], [next, 1]].forEach(function(pair) {
+        pair[0].addEventListener('click', function() {
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          scroller.scrollBy({ left: pair[1] * scroller.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' });
+        });
+      });
+    });
   </script>
+<script>
+  // Sidebar component search
+  (function () {
+    var input = document.getElementById('component-search');
+    var clearBtn = document.getElementById('component-search-clear');
+    var empty = document.getElementById('component-search-empty');
+    var nav = document.getElementById('component-nav');
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    var index = links.map(function (a) {
+      var section = document.querySelector(a.getAttribute('href'));
+      return {
+        link: a,
+        label: a.textContent.toLowerCase(),
+        body: section ? section.textContent.toLowerCase().replace(/\s+/g, ' ') : ''
+      };
+    });
+    function groupsOf(a) {
+      var out = [], el = a.parentElement;
+      while (el && el !== nav) { out.push(el); el = el.parentElement; }
+      return out;
+    }
+    function filter() {
+      var q = input.value.trim().toLowerCase();
+      clearBtn.style.display = q ? 'flex' : 'none';
+      nav.querySelectorAll('div').forEach(function (d) { d.style.display = ''; });
+      var shown = 0;
+      index.forEach(function (it) {
+        var hit = !q || it.label.indexOf(q) !== -1 || it.body.indexOf(q) !== -1;
+        it.link.style.display = hit ? '' : 'none';
+        it.link.classList.toggle('bg-gray-100', !!q && it.label.indexOf(q) !== -1);
+        if (hit) shown++;
+      });
+      if (q) {
+        // Hide groups (and group labels) with no visible link
+        Array.prototype.slice.call(nav.querySelectorAll('div')).reverse().forEach(function (d) {
+          var visible = Array.prototype.some.call(d.querySelectorAll('a'), function (a) { return a.style.display !== 'none'; });
+          if (d.querySelector('a') && !visible) d.style.display = 'none';
+        });
+      }
+      empty.style.display = shown ? 'none' : '';
+      nav.style.display = shown ? '' : 'none';
+    }
+    function firstMatch() {
+      var q = input.value.trim().toLowerCase();
+      var byLabel = index.filter(function (it) { return it.label.indexOf(q) !== -1; })[0];
+      var any = index.filter(function (it) { return it.link.style.display !== 'none'; })[0];
+      return (byLabel || any || {}).link;
+    }
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { var a = firstMatch(); if (a) a.click(); }
+      if (e.key === 'Escape') { input.value = ''; filter(); input.blur(); }
+    });
+    clearBtn.addEventListener('click', function () { input.value = ''; filter(); input.focus(); });
+    document.addEventListener('keydown', function (e) {
+      var t = e.target.tagName;
+      if (e.key === '/' && t !== 'INPUT' && t !== 'TEXTAREA' && !e.target.isContentEditable) {
+        e.preventDefault(); input.focus(); input.select();
+      }
+    });
+  })();
+</script>
 </body>
 </html>

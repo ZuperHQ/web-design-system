@@ -24,6 +24,7 @@ Stats Cards are fixed-height (h-20) horizontal tiles arranged in a row, each pai
 
 - Showing rich metadata, icons, or multi-line descriptions per item — use [Cards](./cards.md) instead.
 - Displaying a single prominent KPI that does not need to act as a filter and requires more visual hierarchy — use [Cards](./cards.md) instead.
+- Showing headline KPIs on a dashboard or hub overview that do not filter a list — use [KPI Card Grid](./kpi-card-grid.md) instead.
 
 ## Variants
 
@@ -107,4 +108,5 @@ Stats Cards are fixed-height (h-20) horizontal tiles arranged in a row, each pai
 
 ## Related Components
 
+- [KPI Card Grid](./kpi-card-grid.md) — Read-only headline metrics for hub / overview pages; no selected state, does not filter a list.
 - [Cards](./cards.md) — The general-purpose card component for richer content tiles that do not need to act as inline dataset filters.

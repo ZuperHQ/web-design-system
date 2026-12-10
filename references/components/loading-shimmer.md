@@ -1,7 +1,7 @@
 ---
 component: Loading Shimmer
 category: Feedback & Content
-variants: [table, cards]
+variants: [table, cards, hub-list, kpi-cards]
 related: [empty-states, tables, cards]
 ---
 
@@ -33,6 +33,8 @@ Loading Shimmer renders `bg-gray-200` (tables) or `bg-gray-100` (cards) rounded 
 |---------|-------------|
 | table | Use when replacing a data table during load; shimmer blocks fill `th` and `td` cells at their actual column widths, preserving the `border-b`, row height (`h-10`/`h-11`), and disabled checkbox/action-button chrome. |
 | cards | Use when replacing card layouts (info-metric or stats cards) during load; shimmer blocks use `bg-gray-100` rather than `bg-gray-200` and are arranged in a `flex flex-col gap-2` to match the card's internal spacing. |
+| hub-list | **Hub / overview pages.** Use inside a hub section card while its list loads: three `h-10 w-full rounded-xl bg-gray-100 animate-shimmer` bars with `gap-3`. When the rows have a fixed shape (icon + two lines), you may instead render rows shaped like the real ones. |
+| kpi-cards | **Hub / overview pages.** One `rounded-2xl` shimmer card per KPI card, each with an `h-3` and an `h-6` bar. See [KPI Card Grid](./kpi-card-grid.md). |
 
 ## HTML Structure
 
@@ -109,6 +111,22 @@ Loading Shimmer renders `bg-gray-200` (tables) or `bg-gray-100` (cards) rounded 
   </div>
 </div>
 
+<!-- HUB-LIST VARIANT — inside a hub section card (hub / overview pages only) -->
+<div class="flex flex-col gap-3" aria-busy="true">
+  <div class="h-10 w-full rounded-xl bg-gray-100 animate-shimmer" aria-hidden="true"></div>
+  <div class="h-10 w-full rounded-xl bg-gray-100 animate-shimmer" aria-hidden="true"></div>
+  <div class="h-10 w-full rounded-xl bg-gray-100 animate-shimmer" aria-hidden="true"></div>
+</div>
+
+<!-- KPI-CARDS VARIANT — one per KPI card that will load (hub / overview pages only) -->
+<div class="flex gap-3 overflow-hidden" aria-busy="true">
+  <div class="flex-1 min-w-50 rounded-2xl border border-gray-100 bg-white shadow-sm px-4 py-3.5 flex flex-col gap-3" aria-hidden="true">
+    <div class="h-3 w-2/3 bg-gray-100 rounded animate-shimmer"></div>
+    <div class="h-6 w-1/3 bg-gray-100 rounded animate-shimmer"></div>
+  </div>
+  <!-- …repeat -->
+</div>
+
 <!-- EDD / DETAIL PANEL SHIMMER (animate-pulse approach) -->
 <div class="flex flex-col px-4 pt-4 gap-4 overflow-hidden animate-pulse">
   <!-- Tab bar skeleton -->
@@ -160,6 +178,7 @@ Loading Shimmer renders `bg-gray-200` (tables) or `bg-gray-100` (cards) rounded 
 3. **Animation class** — Apply `animate-shimmer` (the custom `@keyframes shimmer` sweep) for individual bars inside tables and cards; use Tailwind's `animate-pulse` only for composite panel shimmers (EDD-style) where the whole container fades in and out together.
 4. **Disabled chrome** — Checkboxes and action buttons rendered inside shimmer rows must always carry `disabled` and `opacity-50` so they are visually inert and excluded from keyboard focus order.
 5. **Row count** — Render exactly the number of skeleton rows that matches the expected page-size default (typically 5–10) to prevent blank space below the shimmer or an oversized loading region.
+6. **Hub list shimmer** — In a hub section card, a list loads as three `h-10 w-full rounded-xl bg-gray-100 animate-shimmer` bars (`flex flex-col gap-3`), the same radius as the hub list rows. Keep the card's title visible while it loads; hide "View all" and header buttons until rows arrive.
 
 ## Accessibility
 

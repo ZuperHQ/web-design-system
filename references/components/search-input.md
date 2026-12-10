@@ -41,7 +41,8 @@ The Search Input is a rounded, 32px-tall input field with a leading search icon 
   <input
     type="text"
     placeholder="Search"
-    class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-200 outline-none focus:border-gray-400 text-gray-600"
+    class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-200 outline-none focus:border-gray-400 text-base text-gray-600 placeholder:text-base placeholder:text-gray-400"
+    aria-label="Search"
   >
   <div class="text-gray-600 pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
@@ -55,7 +56,8 @@ The Search Input is a rounded, 32px-tall input field with a leading search icon 
   <input
     type="text"
     value="boiler"
-    class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-400 outline-none focus:border-gray-400 text-gray-600"
+    class="peer min-w-60 ps-9 h-8 w-full rounded-lg border bg-white pl-3 pr-8 py-1 transition-[color,box-shadow] border-gray-400 outline-none focus:border-gray-400 text-base text-gray-600 placeholder:text-base placeholder:text-gray-400"
+    aria-label="Search"
   >
   <div class="text-gray-600 pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-3 peer-disabled:opacity-50">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
@@ -63,8 +65,8 @@ The Search Input is a rounded, 32px-tall input field with a leading search icon 
     </svg>
   </div>
   <!-- Clear button — render only when input has a value -->
-  <button class="text-gray-400 hover:text-gray-600 absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg outline-none">
-    <i class="ti ti-x text-lg"></i>
+  <button type="button" aria-label="Clear search" class="text-gray-400 hover:text-gray-600 absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg outline-none">
+    <i class="ti ti-x text-lg" aria-hidden="true"></i>
   </button>
 </div>
 ```
@@ -78,6 +80,7 @@ The Search Input is a rounded, 32px-tall input field with a leading search icon 
 - Apply `min-w-60` to ensure the field is wide enough to display a meaningful query without truncation.
 - Use `peer` and `peer-disabled:opacity-50` on the wrapper icon so the icon reflects the input's disabled state automatically.
 - Filter results as the user types (debounced) rather than requiring a form submit, to reduce friction.
+- Set `text-base text-gray-600 placeholder:text-base placeholder:text-gray-400` on the input so the typed value and the placeholder share the toolbar's text size.
 
 ### Don't
 
@@ -93,7 +96,8 @@ The Search Input is a rounded, 32px-tall input field with a leading search icon 
 2. **Clear button is conditional** — Render the trailing `<button>` with `ti ti-x` only when the input value is non-empty; it must not occupy space in the rest state.
 3. **Fixed height of 32px** — Always use `h-8` on the input; deviating breaks alignment with sibling toolbar controls such as icon buttons and the view-switcher segment.
 4. **Peer-based icon opacity** — The search icon wrapper uses the Tailwind `peer` pattern so `peer-disabled:opacity-50` dims the icon automatically when the input is disabled, without extra JavaScript.
-5. **Minimum width constraint** — Apply `min-w-60` (240px) to prevent the field from collapsing to an unusable width on narrower viewports; the toolbar row should reflow or scroll before the input shrinks below this threshold.
+5. **Text size** — The input is `text-base` and so is its placeholder (`placeholder:text-base placeholder:text-gray-400`). Leaving the size off lets the browser's default input font size through, which makes the placeholder look too big next to the 32px toolbar controls.
+6. **Minimum width constraint** — Apply `min-w-60` (240px) to prevent the field from collapsing to an unusable width on narrower viewports; the toolbar row should reflow or scroll before the input shrinks below this threshold.
 
 ## Accessibility
 
