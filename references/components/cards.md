@@ -1,7 +1,7 @@
 ---
 component: Cards
 category: Data Display
-variants: [address-card, record-card, hub-section-card]
+variants: [address-card, record-card, selectable-card, hub-section-card]
 related: [badges-and-tags, stats-cards, kpi-card-grid, hub-page-layout]
 ---
 
@@ -20,6 +20,7 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
 - Presenting a service address and billing address side-by-side with an inline map preview.
 - Surfacing quick-action shortcuts (email, phone, edit) right on the card, visible without hovering.
 - Grouping a small set of related read-only or editable metadata that does not warrant a full form layout.
+- Letting users pick one or more options from a visual grid (e.g. manufacturers, suppliers, integrations) where each option is best shown as a logo or tile — use the selectable card.
 
 ## When NOT to Use
 
@@ -32,6 +33,7 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
 |---------|-------------|
 | address-card | Use when you need to show service and billing addresses together with a map thumbnail; supports an inline edit action in the card header. |
 | record-card | Use when summarising a CRM-style entity (customer, organisation) with an initials avatar, linked name, notes count, detail rows, and contextual email/phone actions shown next to the name. |
+| selectable-card | Use when the card itself is an option the user selects — a logo/label tile in a grid. Supports multi-select (checkbox indicator) and single-select (check-circle indicator). The selected state is `border-gray-700`, matching the app-wide gray-700 "on" state used by toggles. |
 | hub-section-card | **Hub / overview pages only.** A `rounded-3xl border border-gray-100 bg-white shadow-sm p-5` section with an `h2 text-xl font-medium` title and a list or chart inside. Never use it on record, listing or details screens. |
 
 ## HTML Structure
@@ -174,6 +176,30 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
     <!-- ul.flex.flex-col.-mx-2 of p-2 rounded-xl hover:bg-gray-50 rows, no dividers -->
   </div>
 </section>
+
+<!-- SELECTABLE CARD — multi-select (checkbox indicator) -->
+<!-- Rest -->
+<button type="button" aria-pressed="false" class="relative inline-flex flex-col items-center justify-center bg-white border border-border hover:border-gray-300 rounded-lg p-4 cursor-pointer transition-colors">
+  <input type="checkbox" tabindex="-1" class="absolute top-2.5 right-2.5 accent-gray-700 pointer-events-none">
+  <div class="w-full h-16 flex items-center justify-center">
+    <img src="logo.webp" alt="GAF" class="max-h-full max-w-full object-contain">
+  </div>
+  <p class="mt-2 text-base font-medium text-gray-800 text-center truncate w-full">GAF</p>
+</button>
+<!-- Selected -->
+<button type="button" aria-pressed="true" class="relative inline-flex flex-col items-center justify-center bg-white border border-gray-700 rounded-lg p-4 cursor-pointer transition-colors">
+  <input type="checkbox" tabindex="-1" checked class="absolute top-2.5 right-2.5 accent-gray-700 pointer-events-none">
+  <!-- logo + label as above -->
+</button>
+
+<!-- SELECTABLE CARD — single-select (check-circle indicator, shown only when selected) -->
+<button type="button" aria-pressed="true" class="relative inline-flex flex-col items-center justify-center bg-white border border-gray-700 rounded-lg p-6 cursor-pointer transition-colors">
+  <em class="ti ti-circle-check-filled absolute top-2 right-2 text-xl text-gray-700"></em>
+  <div class="w-full h-20 flex items-center justify-center">
+    <img src="logo.webp" alt="ABC Supply" class="max-h-full max-w-full object-contain">
+  </div>
+  <p class="mt-3 text-base font-medium text-gray-800 text-center truncate w-full">ABC Supply</p>
+</button>
 ```
 
 ## Dos & Don'ts
@@ -185,9 +211,11 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
 - Use `font-mono` on monetary values (e.g., `font-mono`) to keep decimal points and currency symbols visually aligned.
 - Keep card width constrained with a fixed or max-width so detail rows do not stretch awkwardly in wide viewports.
 - Use the `border-border` token for card borders and switch to `hover:border-gray-300` on clickable or hoverable cards to signal interactivity.
+- Mark a selected selectable card with `border-gray-700` (and `accent-gray-700` / `text-gray-700` on its indicator); drop the `hover:border-gray-300` class while selected.
 
 ### ❌ Don't
 
+- Do not use `border-primary`, `bg-primary-*`, a thicker `border-2`, or a background tint for the selected state of a selectable card — selection is shown by `border-gray-700` plus the indicator only.
 - Do not embed deeply nested interactive components (dropdowns, date pickers) inside a card — the card hover state will conflict with those components' own focus management.
 - Do not hide card action buttons behind hover (`opacity-0`, `invisible`, `group-hover:opacity-100`) — users must see them without hovering, and touch screens have no hover.
 - Do not omit the `title` attribute from icon-only buttons — screen readers cannot infer the action from the icon alone, making them inaccessible.
@@ -203,11 +231,13 @@ Cards in the Zuper design system appear as white, lightly bordered rounded conta
 4. **Initials avatar sizing** — The initials avatar in a record card uses `h-5 min-w-5` with `uppercase` text; do not increase the size, as it is calibrated to align with the `text-base` entity name on the same row.
 5. **Map preview aspect** — In the address card, the map panel is `w-2/5 flex-shrink-0`; do not remove `flex-shrink-0` or the panel will collapse when address text is long.
 6. **Two card tiers** — Cards on record, listing and details screens are flat (`rounded-lg`, `border-border`, no shadow at rest). Only hub / overview pages use the soft tier: section cards `rounded-3xl border border-gray-100 shadow-sm p-5`, KPI cards `rounded-2xl` (see [KPI Card Grid](./kpi-card-grid.md)).
+7. **Selected state** — Selectable cards toggle between `border-border hover:border-gray-300` (rest) and `border-gray-700` (selected). Multi-select grids show an `accent-gray-700` checkbox in the top-right corner at all times; single-select grids show `ti ti-circle-check-filled text-gray-700` only on the selected card.
 
 ## Accessibility
 
 - Icon-only action buttons (email, phone, edit) must carry a descriptive `title` attribute; assistive technologies use this as the accessible name since no visible label is present.
 - Cards that are fully clickable (clickable base card variant) must be a `<button>` or an `<a>` with an appropriate `href` — never a `<div>` with a click handler — so they are reachable and activatable via keyboard Tab and Enter.
+- Selectable cards must be `<button type="button">` elements with `aria-pressed` set to the selected state. The decorative checkbox inside gets `tabindex="-1"` and `pointer-events-none` so focus and clicks land on the card.
 - The notes count button in the record card header must be reachable via Tab and should convey both the icon meaning and the count in its accessible name (e.g., `aria-label="1 note"`).
 
 ## Related Components

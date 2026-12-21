@@ -1,12 +1,12 @@
 ---
 title: Zuper Component Library — Developer Reference
 version: "1.0"
-components: 45
+components: 47
 ---
 
 # Zuper Component Library — Developer Reference
 
-A framework-agnostic developer reference for 45 Zuper design system components. Each file covers when to use, HTML structure, dos & don'ts, patterns, and accessibility. Intended for internal Angular developers and external React developers building on the Zuper platform.
+A framework-agnostic developer reference for 47 Zuper design system components. Each file covers when to use, HTML structure, dos & don'ts, patterns, and accessibility. Intended for internal Angular developers and external React developers building on the Zuper platform.
 
 This file is the index of what exists and where each doc lives. For which component to reach for and why, plus app-wide UI patterns, see [usage-guide.md](./usage-guide.md). For exact markup to copy, see `zuper-components.html`.
 
@@ -29,6 +29,7 @@ This file is the index of what exists and where each doc lives. For which compon
 | Toggle & Segment | [toggle-and-segment.md](./toggle-and-segment.md) | Binary toggle switch and multi-option segmented control for mutually exclusive choices. |
 | Text Input | [text-input.md](./text-input.md) | Single-line and multiline text fields with label, helper text, and validation state patterns. |
 | Select / Dropdown | [select-dropdown.md](./select-dropdown.md) | Styled select control supporting single and multi-select with search and grouped options. |
+| Chip Select | [chip-select.md](./chip-select.md) | Wrapping pill choices for picking one or several options from a short fixed list, all visible at once. |
 | Checkbox & Toggle | [checkbox-and-toggle.md](./checkbox-and-toggle.md) | Checkbox for multi-select lists and inline toggle for boolean settings with indeterminate support. |
 
 ## Form & Layout
@@ -65,6 +66,7 @@ This file is the index of what exists and where each doc lives. For which compon
 |-----------|------|-------------|
 | Dropdown Menu | [dropdown-menu.md](./dropdown-menu.md) | Contextual floating menu triggered by a button, offering a list of actions or navigation links. |
 | Modal / Dialog | [modal-dialog.md](./modal-dialog.md) | Blocking overlay dialog for confirmations, forms, and critical decisions requiring user input. |
+| Spotlight | [spotlight.md](./spotlight.md) | Dims the page around one element and points at it with a callout, to show where something moved or what is new. |
 | Drawer Panel | [drawer-panel.md](./drawer-panel.md) | Slide-in side panel for detail views or secondary forms without leaving the current context. |
 
 ## Feedback & Content
