@@ -47,6 +47,7 @@ Build hub pages from [Hub Page Layout](./hub-page-layout.md). Never use hub clas
 - **Toggle & Segment** — Use a Segmented Toggle when a tab-like structure is needed inside an existing tab, or when switching between 2–3 closely related views (e.g. 'Quotes' vs 'Invoices'). On a hub listing, use the "with count" variant for the status filter.
 - **Text Input**  — Use when collecting freeform short text (name, email, search) that isn't limited to a fixed set of options.
 - **Select / Dropdown** — Use when choosing from a fixed, known set of options (5–30 items).
+- **Chip Select** — Use when the user picks one (or several) of roughly 4–15 short options that should all stay visible, e.g. disqualification reasons. Use Select / Dropdown for longer or searchable lists.
 - **Checkbox & Toggle** — Use a checkbox when the user must make multiple independent selections before acting (e.g. bulk-select in a table). Use a toggle when a single setting applies immediately without a save action.
 
 ## Form & Layout
@@ -57,7 +58,7 @@ Build hub pages from [Hub Page Layout](./hub-page-layout.md). Never use hub clas
 ## Data Display
 
 - **Badges & Tags** — Use a Status/Priority badge for showing status or priority. Use a Count badge for showing a numeric count. Use a Tag/Chip for showing tag-like categorical data.
-- **Cards** — Use a plain Card for a single named field + value inside a detail panel (e.g. Scheduled Date, Job Value), a Record Card for a compact customer/company summary, or an Address Card for service/billing address with an inline map preview. On hub pages, use the Hub Section Card.
+- **Cards** — Use a plain Card for a single named field + value inside a detail panel (e.g. Scheduled Date, Job Value), a Record Card for a compact customer/company summary, or an Address Card for service/billing address with an inline map preview. Use a Selectable Card when each option in a pick-one or pick-many grid is a logo/tile; its selected state is `border-gray-700`. On hub pages, use the Hub Section Card.
 - **Tables** — Use when listing operational records (work orders, invoices, customers) that need side-by-side field comparison, sortable columns, or bulk row selection via checkboxes.
 - **Stats Cards** — Use when showing totals above a list where each tile doubles as a clickable filter for that list (record and listing screens).
 - **KPI Card Grid** — Use for a row of headline metrics on a hub / overview page or dashboard that are read-only or open another page when clicked (e.g. "New today", "Conversion rate" with a `+12%` change badge). If clicking a tile should filter a list below it, use Stats Cards instead.
@@ -75,6 +76,7 @@ Build hub pages from [Hub Page Layout](./hub-page-layout.md). Never use hub clas
 
 - **Dropdown Menu** — Use to present a set of record actions (Edit, View, Export, Delete) from a row-level overflow button, navigation shortcuts from a single 'New' trigger, or the 'More Actions' menu in a breadcrumb — group destructive actions apart with a divider, and use this instead of 4+ inline icon buttons when space is constrained.
 - **Modal / Dialog** — Use to confirm a destructive/irreversible action (delete, close), collect a short 2–4 field inline form (rename, edit description), surface a time-sensitive alert (session expiry), or block navigation until the user makes an explicit binary choice.
+- **Spotlight** — Use to point a returning user at one element that moved or is new, once, with a two-line callout they can dismiss — not for page tours, multi-step onboarding or announcements.
 - **Drawer Panel** — Use to preview a record selected from a list/table while keeping that list visible in the background, to navigate between related records with prev/next controls, or to show a child entity reached via a breadcrumb trail — without committing to a full-page navigation.
 
 ## Feedback & Content

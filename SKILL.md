@@ -1,7 +1,7 @@
 ---
 name: zuper-design-system
 description: Use whenever designing, mocking up, or building a UI feature that should match Zuper's product design system. Triggers on "design a feature", "mock up a screen", "build this using Zuper components", or any UI request that should look like part of the Zuper product. Produces a rendered visual mockup built from real, documented Zuper component markup.
-version: "1.1.0"
+version: "1.2.0"
 ---
 
 # Zuper Design System

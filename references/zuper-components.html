@@ -138,6 +138,7 @@
         <div class="px-2 mb-1.5 text-base font-medium text-gray-800 leading-tight">Forms</div>
         <a href="#text-inputs" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Text Inputs</a>
         <a href="#select-dropdown" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Select / Dropdown</a>
+        <a href="#chip-select" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Chip Select</a>
         <a href="#checkbox-toggle" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Checkbox &amp; Toggle</a>
         <a href="#form-layout" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Form Layout</a>
         <a href="#expansion-panel" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Expansion Panel</a>
@@ -166,6 +167,7 @@
         <div class="px-2 mb-1.5 text-base font-medium text-gray-800 leading-tight">Overlays</div>
         <a href="#dropdown-menu" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Dropdown Menu</a>
         <a href="#modal-dialog" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Modal / Dialog</a>
+        <a href="#spotlight" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Spotlight</a>
         <a href="#drawer-panel" class="block px-2 py-1 text-base text-gray-600 rounded-lg hover:bg-gray-100">Drawer Panel</a>
       </div>
       <div>
@@ -957,6 +959,33 @@
       </div>
     </section>
 
+    <!-- CHIP SELECT -->
+    <section id="chip-select" class="bg-white rounded-lg p-8 shadow-xs">
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Chip Select</h2>
+      <div class="flex flex-col gap-6 max-w-xl">
+        <div>
+          <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Disqualify reason">
+            <button type="button" role="radio" aria-checked="true" title="Over budget" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Over budget</span></button>
+            <button type="button" role="radio" aria-checked="false" title="Chose a competitor" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Chose a competitor</span></button>
+            <button type="button" role="radio" aria-checked="false" title="No response" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">No response</span></button>
+            <button type="button" role="radio" aria-checked="false" title="Not a fit" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Not a fit</span></button>
+            <button type="button" role="radio" aria-checked="false" title="Timing" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Timing</span></button>
+          </div>
+          <div class="state-label" style="text-align:left">Single-select (radiogroup) · one selected</div>
+        </div>
+        <div>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Tags">
+            <button type="button" role="checkbox" aria-checked="false" title="Over budget" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Over budget</span></button>
+            <button type="button" role="checkbox" aria-checked="true" title="Chose a competitor" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Chose a competitor</span></button>
+            <button type="button" role="checkbox" aria-checked="false" title="No response" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">No response</span></button>
+            <button type="button" role="checkbox" aria-checked="true" title="Not a fit" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Not a fit</span></button>
+            <button type="button" role="checkbox" aria-checked="false" title="Timing" class="max-w-full h-8 px-3 flex items-center rounded-full border border-border bg-white text-base text-gray-600 transition-colors duration-150 hover:bg-gray-100 aria-checked:border-gray-800 aria-checked:bg-gray-800 aria-checked:text-white aria-checked:hover:bg-gray-800"><span class="truncate leading-tight">Timing</span></button>
+          </div>
+          <div class="state-label" style="text-align:left">Multi-select (group of checkboxes) · two selected</div>
+        </div>
+      </div>
+    </section>
+
     <!-- CHECKBOX & TOGGLE -->
     <section id="checkbox-toggle" class="bg-white rounded-lg p-8 shadow-xs">
       <h2 class="text-xl font-medium text-gray-800 mb-6">Checkbox &amp; Toggle</h2>
@@ -1641,6 +1670,46 @@
         <div class="state-label">Email / phone actions always visible</div>
       </div>
 
+      </div>
+
+      <!-- Selectable Card -->
+      <h3 class="text-base font-medium text-gray-800 leading-tight mt-8 mb-4">Selectable Card</h3>
+      <div class="flex flex-wrap items-start gap-3">
+        <!-- Multi-select: rest -->
+        <div>
+          <button type="button" aria-pressed="false" class="relative inline-flex flex-col items-center justify-center bg-white border border-border hover:border-gray-300 rounded-lg p-4 cursor-pointer transition-colors" style="width:10rem">
+            <input type="checkbox" tabindex="-1" class="absolute top-2.5 right-2.5 accent-gray-700 pointer-events-none">
+            <div class="w-full h-16 flex items-center justify-center text-gray-300"><i class="ti ti-building-factory-2 text-4xl"></i></div>
+            <p class="mt-2 text-base font-medium text-gray-800 text-center truncate w-full">Manufacturer</p>
+          </button>
+          <div class="state-label">Multi-select · Rest</div>
+        </div>
+        <!-- Multi-select: selected -->
+        <div>
+          <button type="button" aria-pressed="true" class="relative inline-flex flex-col items-center justify-center bg-white border border-gray-700 rounded-lg p-4 cursor-pointer transition-colors" style="width:10rem">
+            <input type="checkbox" tabindex="-1" checked class="absolute top-2.5 right-2.5 accent-gray-700 pointer-events-none">
+            <div class="w-full h-16 flex items-center justify-center text-gray-300"><i class="ti ti-building-factory-2 text-4xl"></i></div>
+            <p class="mt-2 text-base font-medium text-gray-800 text-center truncate w-full">Manufacturer</p>
+          </button>
+          <div class="state-label">Multi-select · Selected</div>
+        </div>
+        <!-- Single-select: rest -->
+        <div>
+          <button type="button" aria-pressed="false" class="relative inline-flex flex-col items-center justify-center bg-white border border-border hover:border-gray-300 rounded-lg p-6 cursor-pointer transition-colors" style="width:12rem">
+            <div class="w-full h-20 flex items-center justify-center text-gray-300"><i class="ti ti-truck-delivery text-4xl"></i></div>
+            <p class="mt-3 text-base font-medium text-gray-800 text-center truncate w-full">Supplier</p>
+          </button>
+          <div class="state-label">Single-select · Rest</div>
+        </div>
+        <!-- Single-select: selected -->
+        <div>
+          <button type="button" aria-pressed="true" class="relative inline-flex flex-col items-center justify-center bg-white border border-gray-700 rounded-lg p-6 cursor-pointer transition-colors" style="width:12rem">
+            <em class="ti ti-circle-check-filled absolute top-2 right-2 text-xl text-gray-700"></em>
+            <div class="w-full h-20 flex items-center justify-center text-gray-300"><i class="ti ti-truck-delivery text-4xl"></i></div>
+            <p class="mt-3 text-base font-medium text-gray-800 text-center truncate w-full">Supplier</p>
+          </button>
+          <div class="state-label">Single-select · Selected</div>
+        </div>
       </div>
     </section>
 
@@ -3199,6 +3268,30 @@
         <div class="state-label">Form modal</div>
       </div>
 
+    </section>
+
+    <!-- SPOTLIGHT -->
+    <section id="spotlight" class="bg-white rounded-lg p-8 shadow-xs">
+      <h2 class="text-xl font-medium text-gray-800 mb-6">Spotlight</h2>
+      <!-- Contained demo: in the app the scrim is fixed inset-0 over the whole page -->
+      <div class="relative h-56 rounded-lg border border-border bg-theme-light overflow-hidden">
+        <div class="absolute left-6 top-6 flex items-center gap-2 text-base text-gray-600">
+          <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+        </div>
+        <!-- Target: the cut-out sits 4px outside it and follows its radius -->
+        <span class="absolute top-4 p-1 rounded-xl" style="left:9.75rem;box-shadow:0 0 0 9999px rgb(17 24 39 / 0.6)">
+          <button type="button" class="inline-flex items-center gap-1 h-8 px-2 rounded-lg bg-white border border-border text-base text-gray-600">
+            <i class="ti ti-flask"></i><span>Zuper Labs</span>
+          </button>
+        </span>
+        <!-- Callout below the target -->
+        <div role="dialog" aria-modal="false" aria-labelledby="spotlight-demo-title" aria-describedby="spotlight-demo-desc" class="absolute left-40 top-16 flex flex-col max-w-80 px-3.5 py-2.5 bg-white rounded-xl shadow-lg">
+          <span class="absolute -top-1.5 left-4 w-3 h-3 bg-white rotate-45 rounded-sm" aria-hidden="true"></span>
+          <p id="spotlight-demo-title" class="relative m-0 text-base font-semibold text-gray-800">Zuper Labs moved here</p>
+          <p id="spotlight-demo-desc" class="relative m-0 text-base text-gray-500">Try new features before everyone else</p>
+        </div>
+      </div>
+      <div class="state-label">Placement: below (flips above when there is no room)</div>
     </section>
 
     <!-- DRAWER PANEL -->
